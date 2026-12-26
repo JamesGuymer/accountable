@@ -12,6 +12,7 @@ Agreed after the intent was written, so where the two differ, these win.
 4. **Drag and drop:** `@dnd-kit/react`, pinned to an exact version because it hasn't reached version 1, and tried on the board early in the build. If it falls short, use `@atlaskit/pragmatic-drag-and-drop` (4.0.2).
 5. **Deal values:** whole US dollars, with no cents.
 6. **Dashboard period:** the monthly charts cover the last 12 months including this one. The funnel covers every deal.
+7. **Layout:** the dashboard of mockup 2 with the pipeline board of mockup 3 and a new top-down funnel, as shown in `docs/mockups/4-day-book-board.html`. The details are under "Layout" in the design.
 
 ## Requirements
 
@@ -94,7 +95,7 @@ The same rules apply whether the card is dragged or the deal is edited.
 
 ### Pipeline (4)
 
-- There are six columns, in stage order. A card shows the deal's name, organization, value and close date, and a Late badge if it's late.
+- There are six columns, in stage order. A card shows the deal's name, organization, value and close date, a Late badge if it's late, and a block that shows its value and probability.
 - A card can be dropped anywhere in any column, and stays there after a refresh.
 - Cards can also be moved with the keyboard.
 - Each column has an Add button, which opens the deal form at that stage.
@@ -119,7 +120,7 @@ The same rules apply whether the card is dragged or the deal is edited.
 | Line chart | Revenue won in each of the last 12 months |
 | Bar chart | Deals won in each of the last 12 months |
 | Pipeline visual | Total value and expected revenue at each open stage |
-| Sales funnel | The value of the deals that reached each stage, from New to Won |
+| Sales funnel | The value of the deals that reached each stage, from New to Won, and the share of it that moved on to the next stage |
 | Follow-ups | Every one not done, with overdue first, then soonest first. Each links to its contact or deal and can be marked done here |
 | Recent activity | The 10 latest activities and stage changes, each linked to its contact or deal |
 
@@ -155,7 +156,7 @@ Versions are the latest as of 26 December 2026. All of them run on Node 24 or la
 | App and pages | React 19.3, TypeScript 7.1, Vite 8.4, React Router 8.5 |
 | Loading and saving data | TanStack Query 5 |
 | Tables | TanStack Table 9 |
-| Charts | Recharts 3 |
+| Charts | Recharts 3, with our own shape for the funnel's bands |
 | Drag and drop | `@dnd-kit/react` 0.5.4, pinned exactly |
 | Styling | Tailwind CSS 4 |
 | Dialogs, menus and selects | Radix UI |
@@ -232,23 +233,47 @@ The database is `backend/data/accountable.db`, which git ignores. The `ACCOUNTAB
 
 From the brand skill, in light mode, for screens 1280 pixels wide and up.
 
-- **Surfaces:** the page is `#F0F4F5`. Panels and cards are white and rounded, with no outline, no border on a single edge and no line across the top of the page. Gradients are used sparingly, if at all.
-- **Text:** Midnight `#073B4C` in Instrument Sans. Money, dates, percentages and counts are in JetBrains Mono. Instrument Serif is only for an occasional tagline.
+- **Surfaces:** the page is `#F0F4F5`. Panels and cards are white and rounded, with no outline, no border on a single edge and no line across the top of the page. The pipeline's columns are the one exception to white: they use their stage's colors. Gradients are used sparingly, if at all.
+- **Text:** Midnight `#073B4C` in Instrument Sans. Money, dates, percentages and counts are in JetBrains Mono. A number within a phrase, such as "6 deals", stays in Instrument Sans. Instrument Serif is only for the line beside the dashboard's heading.
 - **Main buttons:** Sea Green with Midnight text. A Delete button in a dialog is Raspberry with bold white text.
 - **Wording:** plain business English, with short labels and no exclamation marks. Money always has its currency, such as "$48,000", or "$48k" on a chart.
 - **Late and overdue** use Raspberry with a word beside it, so color is never the only signal.
 
-| Used for | Color | Darkened for small text | Contrast on white |
-| --- | --- | --- | --- |
-| New | `#06D6A0` | `#047A5C` | 5.33 |
-| Qualified | `#FFC145` | `#8A5A00` | 5.93 |
-| Proposal | `#F78C6B` | `#B0431E` | 5.73 |
-| Negotiation | `#118AB2` | `#0C6A89` | 6.11 |
-| Won | `#073B4C` | Not needed | |
-| Lost and secondary text | `#4F6B75` | Not needed | 5.69 |
-| Late and overdue | `#EF476F` | `#C01F4A` | 5.94 |
+| Used for | Color | Pale tint | Darkened for small text | Contrast on white |
+| --- | --- | --- | --- | --- |
+| New | `#06D6A0` | `#D2F6EB` | `#047A5C` | 5.33 |
+| Qualified | `#FFC145` | `#FFEECA` | `#8A5A00` | 5.93 |
+| Proposal | `#F78C6B` | `#FDE2D9` | `#B0431E` | 5.73 |
+| Negotiation | `#118AB2` | `#D0E8F0` | `#0C6A89` | 6.11 |
+| Won | `#073B4C` | `#CDD8DB` | Not needed | |
+| Lost and secondary text | `#4F6B75` | `#DFE6E9` | Not needed | 5.69 |
+| Late and overdue | `#EF476F` | `#FDE4EA` | `#C01F4A` | 5.94 |
 
-The layout of the dashboard and pipeline is chosen from mockups before the build, and the choice is recorded here.
+### Layout
+
+The project's owner chose from three mockups on December 26, 2026, and asked for parts of two of them to be combined. The build follows `docs/mockups/4-day-book-board.html`, which has a screenshot of each page beside it. Mockups 1 to 3 are kept only as a record.
+
+| Part | Comes from | The owner's feedback |
+| --- | --- | --- |
+| Dashboard and navigation | Mockup 2, Day book | Chosen |
+| Pipeline board | Mockup 3, Skyline | Preferred to mockup 2's board |
+| Sales funnel | New | Replaces mockup 2's steps: a funnel that runs from top to bottom, with a bit more design to it |
+
+- **Navigation** runs down the left side, with an icon above each name. The current section's icon is on Sea Green.
+- **The dashboard's heading** is today's date. Beside it, a line in Instrument Serif says how many follow-ups are overdue and due today, or that there are none.
+- **The dashboard has three columns:** what has happened, where things stand and what to do next.
+  - **Left:** recent activity, grouped by day, with the day's number large.
+  - **Middle:** the headline figures, the open pipeline by stage, revenue and deals won, and the sales funnel, in that order.
+  - **Right:** the follow-ups, each with its day's number large. Overdue ones are in Raspberry, today's are on Sea Green, and a circle marks one done.
+- **Open pipeline by stage** is one bar for each open stage: the pale part is the total value and the solid part the expected revenue.
+- **Revenue and deals won** share one panel, with the line chart above the bar chart and one row of months under both.
+- **The sales funnel** narrows from New at the top to Won at the bottom.
+  - Each stage is a band in its own color, with its name and value inside. A label that doesn't fit goes beside its band.
+  - The top of each band is as wide as the stage's value. One smooth curve runs down each side, and Won is the straight spout.
+  - Thin lines lead from the joins to the share of the value that moved on, such as "87% moved on". A stage with no value has no share.
+- **The pipeline board** has a column for each stage, all the same height. A solid header holds the stage's name and total value, and the pale column below holds the number of deals, the expected revenue, a plus button to add a deal and the cards.
+- **Each card's block** sits along its bottom edge. Its width is the deal's value compared with the largest on the board, and it's filled from the bottom up to the probability of close. A won deal's block is full and a lost deal's is empty.
+- **In windows narrower than 1400 pixels,** the headline figures sit two by two.
 
 ## Testing
 

@@ -1,0 +1,50 @@
+/* Brand colors, fonts and small parts shared by the three mockups. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+:root {
+  --page: #f0f4f5;
+  --ink: #073b4c;
+  --muted: #4f6b75;
+  --green: #06d6a0;
+  --alert: #ef476f;
+  --alert-text: #c01f4a;
+  --alert-tint: #fde4ea;
+  --sans: "Instrument Sans", sans-serif;
+  --serif: "Instrument Serif", serif;
+  --mono: "JetBrains Mono", monospace;
+}
+
+[data-stage="New"] { --solid: #06d6a0; --tint: #d2f6eb; --text: #047a5c; }
+[data-stage="Qualified"] { --solid: #ffc145; --tint: #ffeeca; --text: #8a5a00; }
+[data-stage="Proposal"] { --solid: #f78c6b; --tint: #fde2d9; --text: #b0431e; }
+[data-stage="Negotiation"] { --solid: #118ab2; --tint: #d0e8f0; --text: #0c6a89; }
+[data-stage="Won"] { --solid: #073b4c; --tint: #cdd8db; --text: #073b4c; }
+[data-stage="Lost"] { --solid: #4f6b75; --tint: #dfe6e9; --text: #4f6b75; }
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 400 14px/1.4 var(--sans); min-width: 1240px; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+ul { list-style: none; padding: 0; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 2px solid #118ab2; outline-offset: 2px; }
+svg { display: block; }
+svg text { font: 500 12px var(--mono); }
+main[hidden] { display: none; }
+
+.num { font-family: var(--mono); font-variant-ligatures: none; letter-spacing: -0.03em; }
+.muted { color: var(--muted); }
+.note { color: var(--muted); font-size: 13px; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--solid); }
+.late { background: var(--alert-tint); color: var(--alert-text); font-weight: 600; font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 6px; }
+.done { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px #b7c6cb; color: transparent; display: grid; place-items: center; flex: none; }
+.done:hover { background: var(--green); box-shadow: none; color: var(--ink); }
+.done .icon { width: 14px; height: 14px; stroke-width: 3; }
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.solid { fill: var(--solid); background: var(--solid); }
+.tint { fill: var(--tint); background: var(--tint); }
+
+.month .cross { opacity: 0; }
+.month:hover .cross { opacity: 1; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; padding: 8px 11px; border-radius: 8px; max-width: 280px; z-index: 9; }

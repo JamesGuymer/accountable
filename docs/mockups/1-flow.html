@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup 1: Flow</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { padding: 0 40px 56px; }
+  header { display: flex; align-items: center; gap: 40px; height: 84px; }
+  .brand { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; }
+  nav { display: flex; gap: 4px; }
+  nav a { padding: 9px 16px; border-radius: 99px; font-weight: 500; font-size: 15px; }
+  nav a:hover { background: #fff; }
+  nav a[aria-current] { background: var(--ink); color: #fff; }
+  .panel { background: #fff; border-radius: 24px; padding: 26px 28px; }
+  h2 { font-size: 17px; margin-bottom: 16px; }
+
+  .figures { display: flex; align-items: flex-end; gap: 56px; }
+  .figures dt { font-size: 15px; color: var(--muted); }
+  .figures dd { margin: 2px 0 0; font: 500 30px/1.1 var(--mono); letter-spacing: -0.05em; }
+  .figures .lead dd { font-size: 60px; letter-spacing: -0.07em; }
+  .figures .apart { margin-left: auto; }
+
+  .flow { margin: 22px -28px 0; }
+  .flow .core { fill: var(--solid); }
+  .flow .edge { fill: var(--tint); }
+  .stages { display: grid; margin: 14px -28px 0; }
+  .stages > div { padding: 0 28px; }
+  .stages h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  .stages .total { font-size: 24px; font-weight: 500; letter-spacing: -0.05em; margin-top: 2px; }
+  .key { margin-top: 20px; color: var(--muted); font-size: 13px; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-top: 20px; }
+  .follow { grid-column: span 4; grid-row: span 2; }
+  .revenue { grid-column: span 5; }
+  .won { grid-column: span 3; }
+  .funnel, .recent { grid-column: span 4; }
+
+  .follow { display: flex; flex-direction: column; }
+  .follow .groups { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .follow h3 { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .follow li { display: flex; gap: 14px; padding: 18px 0; }
+  .follow li > div { flex: 1; min-width: 0; }
+  .follow p { font-size: 15px; font-weight: 500; }
+  .follow .due { white-space: nowrap; font-size: 13px; padding-top: 1px; }
+  .follow .overdue { color: var(--alert-text); font-weight: 600; }
+
+  .funnel .note { margin: -14px 0 14px; }
+  .funnel .band { display: grid; grid-template-columns: 92px 1fr 76px; align-items: center; }
+  .funnel .band svg { width: 100%; }
+  .funnel .num { text-align: right; font-size: 15px; font-weight: 500; }
+
+  .recent li { display: flex; gap: 12px; padding: 7px 0; }
+  .recent .icon { width: 16px; height: 16px; margin-top: 2px; color: var(--muted); }
+  .recent li > div { flex: 1; min-width: 0; }
+  .recent time { color: var(--muted); font-size: 12.5px; white-space: nowrap; padding-top: 1px; }
+
+  #pipeline h1 { font-size: 34px; letter-spacing: -0.03em; }
+  .top { display: flex; align-items: flex-end; gap: 56px; margin: 4px 0 20px; }
+  .top .figures { margin-left: auto; }
+  .board-head { padding: 22px 0 20px; }
+  .board-head .flow { margin: 0; }
+  .board-head .stages { margin: 14px 0 0; gap: 12px; }
+  .board-head .stages > div { padding: 0 16px; }
+  .board-head .stages .total { font-size: 21px; }
+  .columns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+  .columns > section { display: grid; gap: 10px; }
+  .add { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border-radius: 12px; font-weight: 500; }
+  .add:hover { background: var(--green); }
+  .add .icon { width: 15px; height: 15px; }
+  .card { background: #fff; border-radius: 16px; padding: 15px 16px 14px; cursor: grab; }
+  .card h3 { font-size: 15px; line-height: 1.25; }
+  .card .muted { font-size: 13px; margin-top: 2px; }
+  .card .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .card .foot .num { font-size: 16px; font-weight: 600; }
+  .card .when { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#dashboard">Accountable</a>
+  <nav aria-label="Main"></nav>
+</header>
+
+<main id="dashboard">
+  <section class="panel">
+    <dl class="figures" id="figures"></dl>
+    <div class="flow"></div>
+    <div class="stages" style="grid-template-columns: repeat(4, 1fr)"></div>
+    <p class="key">The full height of the flow is the value of the deals at each stage. The solid part is their expected revenue.</p>
+  </section>
+  <div class="grid">
+    <section class="panel follow"></section>
+    <section class="panel revenue"><h2>Revenue won, last 12 months</h2><div class="chart"></div></section>
+    <section class="panel won"><h2>Deals won, last 12 months</h2><div class="chart"></div></section>
+    <section class="panel funnel"><h2>Sales funnel</h2><p class="note">Value of the deals that reached each stage</p><div class="bands"></div></section>
+    <section class="panel recent"><h2>Recent activity</h2><ul></ul></section>
+  </div>
+</main>
+
+<main id="pipeline" hidden>
+  <div class="top"><h1>Pipeline</h1><dl class="figures" id="board-figures"></dl></div>
+  <section class="panel board-head">
+    <div class="flow"></div>
+    <div class="stages" style="grid-template-columns: repeat(6, 1fr)"></div>
+  </section>
+  <div class="columns"></div>
+</main>
+
+<script src="shared.js"></script>
+<script>
+const $ = (selector) => document.querySelector(selector);
+const figure = (label, value, name = "") => `<div class="${name}"><dt>${label}</dt><dd>${value}</dd></div>`;
+
+// Eases between the middle of one stage and the middle of the next.
+function ease(values, position) {
+  const at = Math.min(Math.max(position - 0.5, 0), values.length - 1);
+  const i = Math.min(Math.floor(at), values.length - 2);
+  const t = (1 - Math.cos(Math.PI * (at - i))) / 2;
+  return values[i] + (values[i + 1] - values[i]) * t;
+}
+
+function ribbon(values, from, to, slice, scale, middle) {
+  const steps = Array.from({ length: 41 }, (_, i) => from + ((to - from) * i) / 40);
+  const point = (side) => (x) => `${x},${middle + (side * ease(values, x / slice) * scale) / 2}`;
+  return `M${steps.map(point(-1)).join("L")}L${steps.reverse().map(point(1)).join("L")}Z`;
+}
+
+function flow(el, stages, height) {
+  const width = el.clientWidth;
+  const slice = width / stages.length;
+  const scale = height / Math.max(...stages.map((s) => BY_STAGE[s].total));
+  const parts = stages.map((stage, i) => {
+    const [from, to] = [i * slice + (i ? 1.5 : 0), (i + 1) * slice - (stage === stages.at(-1) ? 0 : 1.5)];
+    const { total, expected } = BY_STAGE[stage];
+    if (!OPEN.includes(stage)) {
+      return `<rect class="core" data-stage="${stage}" data-tip="${stage}, last 30 days: ${money(total)}" x="${from + 9}" y="${(height - total * scale) / 2}" width="${to - from - 9}" height="${total * scale}"/>`;
+    }
+    const path = (key, name) => `<path class="${name}" d="${ribbon(OPEN.map((s) => BY_STAGE[s][key]), from, to, slice, scale, height / 2)}"/>`;
+    return `<g data-stage="${stage}" data-tip="${stage}: ${money(total)}, expected ${money(expected)}">${path("total", "edge")}${path("expected", "core")}</g>`;
+  });
+  el.innerHTML = `<svg width="${width}" height="${height}" role="img" aria-label="Total value and expected revenue at each stage">${parts.join("")}</svg>`;
+}
+
+const stageLabel = (stage) => {
+  const { count, total, expected } = BY_STAGE[stage];
+  const closed = !OPEN.includes(stage);
+  return `<div data-stage="${stage}"><h3><span class="swatch"></span>${stage}</h3>
+    <p class="num total">${money(total)}</p>
+    <p class="muted">${closed ? `${plural(count, "deal")}, last 30 days` : `${plural(count, "deal")}, <span class="num">${money(expected)}</span> expected`}</p></div>`;
+};
+
+function funnel(el) {
+  const width = 200, height = 96, values = REACHED.map((r) => r.value / REACHED[0].value);
+  el.innerHTML = REACHED.map(({ stage, value }, i) => {
+    const next = values[i + 1] ?? values[i] * 0.94;
+    const [a, b] = [values[i] * width / 2, next * width / 2];
+    const c = width / 2;
+    const path = `M${c - a},0C${c - a},${height / 2} ${c - b},${height / 2} ${c - b},${height}H${c + b}C${c + b},${height / 2} ${c + a},${height / 2} ${c + a},0Z`;
+    return `<div class="band" data-stage="${stage}" style="margin-bottom:3px" data-tip="${stage}: ${money(value)}, ${Math.round(values[i] * 100)}% of the value at New">
+      <span>${stage}</span><svg viewBox="0 0 ${width} ${height}" height="${height}" preserveAspectRatio="none"><path class="solid" d="${path}"/></svg>
+      <span class="num">${compact(value)}</span></div>`;
+  }).join("");
+}
+
+const followItem = (f) => `<li>${doneButton}<div><p>${f.text}</p>
+  <span class="muted"><a class="link">${f.about}</a>, ${f.organization}</span></div>
+  <span class="due ${isOverdue(f) ? "overdue" : "muted"}">${isOverdue(f) ? dueText(f) : shortDate(f.due)}</span></li>`;
+
+const recentItem = (a) => `<li>${icon(a.type)}<div><p>${a.text}</p><a class="link muted">${a.about}</a></div>
+  <time>${a.day === TODAY ? a.time : shortDate(a.day)}</time></li>`;
+
+const card = (d) => `<article class="card"><h3><a class="link">${d.name}</a></h3><p class="muted">${d.organization}</p>
+  <div class="foot"><span class="num">${money(d.value)}</span><span class="when">${lateBadge(d)}<span class="${isLate(d) ? "" : "muted"}">${shortDate(d.close)}</span></span></div></article>`;
+
+$("nav").innerHTML = nav((name) => name);
+$("#figures").innerHTML = figure("Open pipeline", money(PIPELINE.total), "lead") + figure("Expected revenue", money(PIPELINE.expected), "lead")
+  + figure("Revenue won this month", money(THIS_MONTH.revenue), "apart") + figure("Deals won this month", THIS_MONTH.count);
+$("#dashboard .stages").innerHTML = OPEN.map(stageLabel).join("");
+const followGroup = (name, items) => `<div><h3>${name}</h3><ul>${items.map(followItem).join("")}</ul></div>`;
+$(".follow").innerHTML = "<h2>Follow-ups</h2><div class='groups'>" + followGroup("Overdue", FOLLOW_UPS.filter(isOverdue))
+  + followGroup("Today", FOLLOW_UPS.filter((f) => f.due === TODAY)) + followGroup("Coming up", FOLLOW_UPS.filter((f) => f.due > TODAY)) + "</div>";
+$(".recent ul").innerHTML = ACTIVITY.map(recentItem).join("");
+funnel($(".bands"));
+
+$("#board-figures").innerHTML = figure("Open pipeline", money(PIPELINE.total)) + figure("Expected revenue", money(PIPELINE.expected));
+$("#pipeline .stages").innerHTML = STAGES.map(stageLabel).join("");
+$(".columns").innerHTML = STAGES.map((stage) => `<section aria-label="${stage}">
+  <button class="add">${icon("Add")}Add deal</button>${inStage(stage).map(card).join("")}</section>`).join("");
+
+start({
+  dashboard() {
+    flow($("#dashboard .flow"), OPEN, 210);
+    revenueChart($(".revenue .chart"), { height: 230, color: "#073b4c" });
+    dealsWonChart($(".won .chart"), { height: 230, color: "#073b4c" });
+  },
+  pipeline() {
+    flow($("#pipeline .flow"), STAGES, 96);
+  },
+});
+</script>
+</body>
+</html>

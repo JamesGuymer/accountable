@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup 2: Day book</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { display: grid; grid-template-columns: 122px minmax(0, 1fr); padding: 0 24px 40px 0; }
+  header { padding-top: 30px; }
+  .brand { display: block; text-align: center; font-size: 15px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 22px; }
+  nav { display: grid; gap: 6px; position: sticky; top: 24px; }
+  nav a { display: grid; justify-items: center; gap: 5px; padding: 10px 0; font-size: 12px; font-weight: 500; color: var(--muted); }
+  nav a .icon { box-sizing: content-box; width: 20px; height: 20px; padding: 9px 15px; border-radius: 12px; stroke-width: 1.75; }
+  nav a:hover .icon { background: #fff; }
+  nav a[aria-current] { color: var(--ink); font-weight: 600; }
+  nav a[aria-current] .icon { background: var(--green); color: var(--ink); }
+  main { padding-top: 26px; min-width: 0; }
+  .panel { background: #fff; border-radius: 14px; padding: 20px 22px; }
+  h2 { font-size: 16px; }
+
+  .title { display: flex; align-items: baseline; gap: 20px; margin-bottom: 22px; }
+  .title h1 { font-size: 32px; letter-spacing: -0.03em; }
+  .title p { font: 400 23px/1.2 var(--serif); }
+
+  .days { display: grid; grid-template-columns: 290px minmax(0, 1fr) 356px; gap: 16px; }
+  .entry { display: grid; grid-template-columns: 50px 1fr; gap: 12px; padding: 16px 0; }
+  .date { line-height: 1; }
+  .date b { display: block; font: 500 30px/1 var(--mono); letter-spacing: -0.08em; }
+  .date span { display: block; font-size: 12px; margin-top: 5px; color: var(--muted); }
+  .entry p { font-weight: 500; }
+  .entry .muted { font-size: 13px; }
+
+  .past .entry > div:last-child { display: grid; gap: 12px; padding-top: 2px; }
+  .past .what { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .past .what .icon { width: 13px; height: 13px; }
+
+  .next .entry { grid-template-columns: 50px 1fr 24px; padding: 18px 0; }
+  .next .entry p { font-size: 15px; line-height: 1.3; }
+  .next .entry .done { margin-top: 3px; }
+  .next .overdue .date b, .next .overdue .due { color: var(--alert-text); }
+  .next .due { font-size: 13px; font-weight: 600; }
+  .next .today { background: var(--green); border-radius: 10px; margin: 6px -12px; padding: 14px 12px; }
+  .next .today .muted, .next .today .date span { color: var(--ink); }
+  .next .today .done { box-shadow: inset 0 0 0 2px var(--ink); }
+
+  .now { display: grid; gap: 16px; }
+  .figures { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; margin: 0; }
+  .figures dt { font-size: 13px; color: var(--muted); }
+  .figures dd { margin: 4px 0 0; font: 500 25px/1.1 var(--mono); letter-spacing: -0.07em; }
+
+  .stage-row { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 14px; margin-top: 16px; }
+  .stage-row h3 { font-size: 14px; }
+  .stage-row .values { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .track { height: 14px; position: relative; }
+  .track i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; }
+  .key { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+  .key .swatch { margin-right: 6px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+
+  .months h3 { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 10px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; align-items: end; margin-top: 14px; }
+  .steps .num { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .steps .block { border-radius: 4px 4px 0 0; }
+  .steps p { font-size: 13px; margin-top: 8px; }
+
+  #pipeline .title { justify-content: space-between; align-items: flex-end; }
+  #pipeline .figures { grid-template-columns: auto auto; gap: 40px; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .column { background: #fff; border-radius: 14px; padding: 14px 10px 10px; }
+  .column > div { padding: 0 6px; }
+  .column h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .column h2 .num { color: var(--muted); font-weight: 500; font-size: 14px; }
+  .column .add { margin-left: auto; padding: 4px; border-radius: 7px; background: var(--page); display: grid; }
+  .column .add:hover { background: var(--green); }
+  .column .add .icon { width: 16px; height: 16px; }
+  .column .total { font-size: 20px; font-weight: 600; letter-spacing: -0.06em; margin-top: 8px; }
+  .column .muted { font-size: 13px; }
+  .column .track { height: 8px; margin: 8px 0 14px; }
+  .card { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; background: var(--page); border-radius: 10px; padding: 10px; margin-top: 6px; cursor: grab; }
+  .leaf { border-radius: 7px; text-align: center; align-self: start; padding: 5px 0 6px; line-height: 1; color: var(--text); }
+  .leaf span { display: block; font-size: 12px; font-weight: 600; }
+  .leaf b { display: block; font: 600 18px/1 var(--mono); letter-spacing: -0.06em; margin-top: 3px; }
+  .leaf.is-late { background: var(--alert-tint); color: var(--alert-text); }
+  .leaf em { display: block; font: 600 12px/1 var(--sans); margin-top: 5px; }
+  .card h3 { font-size: 13.5px; line-height: 1.25; }
+  .card .muted { font-size: 12.5px; line-height: 1.3; margin-top: 1px; }
+  .card .value { font-weight: 600; font-size: 14px; margin-top: 5px; }
+
+  @media (max-width: 1400px) { .now .figures { grid-template-columns: 1fr 1fr; gap: 16px; justify-content: stretch; } }
+</style>
+</head>
+<body>
+<header><a class="brand" href="#dashboard">Accountable</a><nav aria-label="Main"></nav></header>
+
+<main id="dashboard">
+  <div class="title"><h1>Saturday, December 26</h1><p id="summary"></p></div>
+  <div class="days">
+    <section class="panel past"><h2>Recent activity</h2><div id="past"></div></section>
+    <div class="now">
+      <section class="panel"><dl class="figures" id="figures"></dl></section>
+      <section class="panel">
+        <div class="head"><h2>Open pipeline by stage</h2>
+          <p class="key"><span><i class="swatch" style="background:#073b4c"></i>Expected revenue</span><span><i class="swatch" style="background:#cdd8db"></i>Total value</span></p></div>
+        <div id="stages"></div>
+      </section>
+      <section class="panel months"><h2>Won in the last 12 months</h2>
+        <h3>Revenue</h3><div id="revenue"></div><h3>Deals</h3><div id="won"></div></section>
+      <section class="panel"><h2>Sales funnel</h2><p class="note">Value of the deals that reached each stage</p><div class="steps"></div></section>
+    </div>
+    <section class="panel next"><h2>Follow-ups</h2><div id="next"></div></section>
+  </div>
+</main>
+
+<main id="pipeline" hidden>
+  <div class="title"><h1>Pipeline</h1><dl class="figures" id="board-figures"></dl></div>
+  <div class="board"></div>
+</main>
+
+<script src="shared.js"></script>
+<script>
+const $ = (selector) => document.querySelector(selector);
+const figure = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+const [WIDEST, DEEPEST] = [Math.max(...OPEN.map((s) => BY_STAGE[s].total)), REACHED[0].value];
+
+const dateBlock = (day, note) => {
+  const [month, number] = shortDate(day).split(" ");
+  return `<div class="date"><b>${number}</b><span>${note ?? month}</span></div>`;
+};
+
+const track = ({ total, expected }, widest) => `<div class="track">
+  <i class="tint" style="width:${(total / widest) * 100}%"></i><i class="solid" style="width:${(expected / widest) * 100}%"></i></div>`;
+
+const pastDay = ([day, items]) => `<div class="entry">${dateBlock(day)}<div>${items.map((a) => `<div>
+  <p>${a.text}</p><a class="link muted">${a.about}</a><p class="what">${icon(a.type)}${a.type === "Stage" ? "Stage change" : a.type}, ${a.time}</p></div>`).join("")}</div></div>`;
+
+const nextDay = (f) => `<div class="entry ${isOverdue(f) ? "overdue" : f.due === TODAY ? "today" : ""}">${dateBlock(f.due)}
+  <div><p>${f.text}</p><span class="muted"><a class="link">${f.about}</a>, ${f.organization}</span>
+  ${f.due <= TODAY ? `<div class="due">${dueText(f)}</div>` : ""}</div>${doneButton}</div>`;
+
+const stageRow = (stage) => {
+  const { count, total, expected } = BY_STAGE[stage];
+  return `<div class="stage-row" data-stage="${stage}"><div><h3>${stage}</h3><span class="muted">${plural(count, "deal")}</span></div>
+    <div><p class="values num"><span>${money(expected)}</span><span class="muted">${money(total)}</span></p>${track(BY_STAGE[stage], WIDEST)}</div></div>`;
+};
+
+const step = ({ stage, value }) => `<div data-stage="${stage}" data-tip="${stage}: ${money(value)}">
+  <div class="num">${compact(value)}</div><div class="block solid" style="height:${(value / DEEPEST) * 124}px"></div><p>${stage}</p></div>`;
+
+const card = (d) => {
+  const [month, number] = shortDate(d.close).split(" ");
+  return `<article class="card"><div class="leaf ${isLate(d) ? "is-late" : "tint"}"><span>${month}</span><b>${number}</b>${isLate(d) ? "<em>Late</em>" : ""}</div>
+    <div><h3><a class="link">${d.name}</a></h3><p class="muted">${d.organization}</p><p class="num value">${money(d.value)}</p></div></article>`;
+};
+
+const column = (stage) => {
+  const totals = BY_STAGE[stage];
+  const open = OPEN.includes(stage);
+  return `<section class="column" data-stage="${stage}"><div><h2><i class="swatch"></i>${stage}<span class="num">${totals.count}</span>
+    <button class="add" aria-label="Add a deal in ${stage}">${icon("Add")}</button></h2>
+    <p class="num total">${money(totals.total)}</p>
+    <p class="muted">${open ? `<span class="num">${money(totals.expected)}</span> expected` : "Last 30 days"}</p>
+    ${track(open ? totals : { total: totals.total, expected: totals.total }, WIDEST)}</div>
+    ${inStage(stage).map(card).join("")}</section>`;
+};
+
+$("nav").innerHTML = nav((name) => icon(name) + name);
+$("#summary").textContent = "Three follow-ups are overdue and one is due today.";
+$("#figures").innerHTML = figure("Open pipeline", money(PIPELINE.total)) + figure("Expected revenue", money(PIPELINE.expected))
+  + figure("Revenue won this month", money(THIS_MONTH.revenue)) + figure("Deals won this month", THIS_MONTH.count);
+$("#past").innerHTML = Object.entries(Object.groupBy(ACTIVITY, (a) => a.day)).map(pastDay).join("");
+$("#next").innerHTML = FOLLOW_UPS.map(nextDay).join("");
+$("#stages").innerHTML = OPEN.map(stageRow).join("");
+$(".steps").innerHTML = REACHED.map(step).join("");
+$("#board-figures").innerHTML = figure("Open pipeline", money(PIPELINE.total)) + figure("Expected revenue", money(PIPELINE.expected));
+$(".board").innerHTML = STAGES.map(column).join("");
+
+start({
+  dashboard() {
+    revenueChart($("#revenue"), { height: 170, months: false, color: "#073b4c" });
+    dealsWonChart($("#won"), { height: 116, color: "#073b4c" });
+  },
+  pipeline() {},
+});
+</script>
+</body>
+</html>
