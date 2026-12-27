@@ -4,5 +4,5 @@ Follow these coding guidelines:
 - Don't comment out unused code; delete it
 - Favour short functions and methods with one purpose
 - Make code readable so only very short comments are needed, and mostly comment the why
-- Change abstractions with clear separation of concerns, but don't abstract before it's needed
+- Clean abstractions with clear separation of concerns, but don't abstract before it's needed
 - Avoid brittle tests that are tied to implementation specifics
