@@ -7,6 +7,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 Read `docs/spec.md` first. It describes the whole product as it stands today, and it's the authority on what Accountable does.
 
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: how we write code. Read it before you write or change any
 - `docs/STATUS.md`: what's done so far
 - `docs/changes/<branch name>/`: a folder for each change, with its `intent.md` and `plan.md`. Read only the current branch's folder. The others are a record of finished changes
 

@@ -12,7 +12,7 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to a
 - [x] Phase 8: the dashboard
 - [ ] Phase 9: finish. Everything is done except the owner's approval of the screens
 
-The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
+The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 
 ## Review findings
 
