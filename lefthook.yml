@@ -1,0 +1,30 @@
+# Formats the staged files, then checks everything except the tests, before each commit.
+pre-commit:
+  piped: true
+  jobs:
+    - name: prettier
+      root: frontend/
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: ruff-format
+      root: backend/
+      glob: "*.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npm run lint:eslint
+          - name: ruff
+            run: npm run lint:ruff
+          - name: tsc
+            run: npm run lint:tsc
+          - name: ty
+            run: npm run lint:ty
+          - name: gitleaks
+            run: gitleaks git --staged --no-banner --redact --verbose
+            fail_text: "a secret is staged, or gitleaks isn't installed: https://github.com/gitleaks/gitleaks#installing"

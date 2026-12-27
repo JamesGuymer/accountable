@@ -12,7 +12,7 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to a
 - [x] Phase 8: the dashboard
 - [ ] Phase 9: finish. Everything is done except the owner's approval of the screens
 
-`npm run check` runs every check on the code: formatting, linting, types, secrets and all the tests, with unit test coverage of at least 80%.
+`npm run check` runs every check on the code: formatting, linting, types, secrets and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
 The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 
@@ -90,13 +90,15 @@ This replaces all the data with the sample data. It works while the app is runni
 
 ## Check
 
-Install [gitleaks](https://github.com/gitleaks/gitleaks#installing) once, then:
+Install [gitleaks](https://github.com/gitleaks/gitleaks#installing) once, because every commit needs it too. Then:
 
 ```sh
 npm run check
 ```
 
 This runs every check, including the tests, and ends with a table of what passed. `npm run check:quick` leaves out the browser tests, and `npm run format` fixes the formatting.
+
+Each commit formats the staged files and runs the checks that need no tests, which takes about two seconds. `npm install` sets this up, so run it again in a copy of the repo from before the hooks.
 
 ## Test
 

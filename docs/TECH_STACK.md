@@ -36,4 +36,12 @@ The checks are:
 4. tsc for the types in the frontend and the end-to-end tests, and ty for the backend's
 5. gitleaks for secrets, in every commit and in the files on disk. Only a git-ignored `.env` may hold them
 
+Hooks run some of them automatically:
+
+- Before each commit, lefthook formats the staged files, then runs the linting, types and gitleaks, set in `lefthook.yml`. `npm install` sets up the git hook, through the `prepare` script, because npm 12 blocks lefthook's own install script
+- When Claude Code finishes a turn, it runs `npm run check:quick` and is sent any failure to fix, once
+- Claude Code is stopped from editing `.env`. This covers its file tools and shell commands that name the file, but not a script that opens it
+
+The two for Claude Code are in `.claude/hooks/`, and are turned on in `.claude/settings.json`.
+
 typescript-eslint doesn't support TypeScript 7 yet. So, as Microsoft recommends, the `typescript` package is TypeScript 6 for ESLint to use, and `@typescript/native` is TypeScript 7, which provides `tsc`.

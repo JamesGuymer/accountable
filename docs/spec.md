@@ -210,7 +210,7 @@ Browser -> Vite :5173 -> /api -> FastAPI :8000 -> SQLite file
 | Database | SQLAlchemy Core 2.1 |
 | Starting both together | concurrently |
 | Tests | Vitest and Testing Library with jsdom, pytest with httpx2, Playwright Test with tree-kill |
-| Checks | Prettier, ESLint, ruff, ty and gitleaks |
+| Checks | Prettier, ESLint, ruff, ty and gitleaks, with lefthook to run them before each commit |
 
 `LIB-3` Forms use the browser's own validation and React state, with no form library. The tables are created directly, with no migration tool, because the data can always be reset.
 

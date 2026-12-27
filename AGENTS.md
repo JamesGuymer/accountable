@@ -21,4 +21,10 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run format` fixes the formatting
 - `npm test` runs only the tests: backend, frontend and end-to-end, with type checks. It stops at the first part that fails. Unit test coverage must be at least 80%
 
+Hooks run some of this for you:
+
+- Before each commit, lefthook formats the staged files, then checks linting, types and secrets
+- When Claude Code finishes a turn, it runs `npm run check:quick`. A failure is sent back once for you to fix
+- Claude Code can't edit `.env`. Tell the user what to change instead
+
 Run `npm run check` before you call a piece of work finished, and fix any failure at its root cause. Never skip or weaken a test or a rule to make it pass. If a rule doesn't suit the project, ask first.
