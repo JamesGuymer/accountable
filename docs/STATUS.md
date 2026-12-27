@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/spec.md` is built, following `docs/plan.md`. Its owner still has to approve the finished screens (criterion 7).
+The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to approve the finished screens (criterion 7 in `docs/changes/mvp/intent.md`).
 
 - [x] Phase 1: an empty app that starts and tests itself
 - [x] Phase 2: try the drag and drop
@@ -11,6 +11,8 @@ The MVP in `docs/spec.md` is built, following `docs/plan.md`. Its owner still ha
 - [x] Phase 7: the pipeline on real data
 - [x] Phase 8: the dashboard
 - [ ] Phase 9: finish. Everything is done except the owner's approval of the screens
+
+The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 
 ## Review findings
 
@@ -45,7 +47,7 @@ Nits:
 - [x] After midnight, the dashboard showed the new date but kept the old day's figures, so on the 1st "this month" was still last month (`DASH-1`)
 - [x] In the deal form, changing a contact picked by mistake kept the first one's organization (`EDIT-6`)
 - [x] The API answered 500 for an id too large for the database, or an activity's time with no date in UTC, and the app said the server wasn't answering (`API-5`)
-- [x] `docs/plan.md` named `board.ts`, which is `boardState.ts`, and gave a fixed width of 110 pixels for the funnel's labels, which depends on the label
+- [x] `docs/changes/mvp/plan.md` named `board.ts`, which is `boardState.ts`, and gave a fixed width of 110 pixels for the funnel's labels, which depends on the label
 
 ### Third review
 
@@ -57,7 +59,7 @@ Nits:
 
 - [x] `npm run seed` could fail with "database is locked" when the app was saving at the same moment, because the reset didn't wait its turn. Filling a new database had the same fault (`RUN-3`)
 - [x] A deal deleted in another window while its card was being dragged caused an error when it was dropped, and the board stopped following the saved deals (`PIPE-2`)
-- [x] The file lists in `docs/plan.md` left out some of the files
+- [x] The file lists in `docs/changes/mvp/plan.md` left out some of the files
 
 ## Set up once, online
 
