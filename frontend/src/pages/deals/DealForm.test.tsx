@@ -36,6 +36,15 @@ test('choosing a stage sets the probability, and Won and Lost lock it', async ()
   }
 })
 
+test('a probability set by hand comes back when its stage is chosen again', async () => {
+  serve(LISTS)
+  const user = show(<DealForm deal={aDeal({ id: 3, stage: 'proposal', probability: 60 })} onClose={() => {}} />)
+  await choose(user, 'Stage', 'Negotiation')
+  expect(probability()).toHaveValue(75)
+  await choose(user, 'Stage', 'Proposal')
+  expect(probability()).toHaveValue(60)
+})
+
 test('the close date is the expected one while open, and the closing one once closed', async () => {
   const sent = serve(LISTS)
   const user = show(<DealForm deal={aDeal({ id: 3, expected_close_on: '2027-01-12' })} onClose={() => {}} />)

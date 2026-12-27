@@ -43,7 +43,7 @@ def client(engine: Engine) -> TestClient:
     """The API on an empty database, at a fixed time."""
     app = create_app()
     app.dependency_overrides[current_time] = lambda: NOW
-    return TestClient(app)
+    return TestClient(app, base_url="http://localhost")
 
 
 def add(client: TestClient, kind: str, **fields) -> dict:

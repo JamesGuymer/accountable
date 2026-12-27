@@ -33,17 +33,24 @@ def database_path() -> Path:
 
 def open_engine(path: Path) -> Engine:
     path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(URL.create("sqlite", database=str(path)), connect_args={"autocommit": False})
+    engine = create_engine(URL.create("sqlite", database=str(path)), connect_args={"isolation_level": None})
 
     @event.listens_for(engine, "connect")
     def enforce_links(connection: sqlite3.Connection, _record) -> None:
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)
 
+    @event.listens_for(engine, "begin")
+    def start_transaction(connection: Connection) -> None:
+        """A save waits its turn before it reads anything. SQLite refuses one that has read and finds another writing."""
+        saving = connection.get_execution_options().get("saving", False)
+        connection.exec_driver_sql("BEGIN IMMEDIATE" if saving else "BEGIN")
+
     return engine
 
 
 def open_transaction(request: Request) -> Iterator[Connection]:
-    with request.app.state.engine.begin() as connection:
+    engine = request.app.state.engine.execution_options(saving=request.method != "GET")
+    with engine.begin() as connection:
         yield connection
 
 

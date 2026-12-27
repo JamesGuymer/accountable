@@ -22,11 +22,13 @@ test.each([
 })
 
 test.each([
-  [0, 'Its stage changes will be deleted too.'],
-  [1, 'The 1 activity logged on it and its stage changes will be deleted too.'],
-  [2, 'The 2 activities logged on it and its stage changes will be deleted too.'],
-])('a deal with %i activities', (activity_count, text) => {
-  expect(dealConsequences(aDeal({ activity_count }))).toBe(text)
+  [0, 0, 'It has no activities or stage changes.'],
+  [1, 0, 'Its 1 activity will be deleted too.'],
+  [0, 1, 'Its 1 stage change will be deleted too.'],
+  [2, 1, 'Its 2 activities and 1 stage change will be deleted too.'],
+  [1, 2, 'Its 1 activity and 2 stage changes will be deleted too.'],
+])('a deal with %i activities and %i stage changes', (activity_count, stage_change_count, text) => {
+  expect(dealConsequences(aDeal({ activity_count, stage_change_count }))).toBe(text)
 })
 
 test.each([
@@ -35,7 +37,7 @@ test.each([
   [null, 'Renee', 'Its main contact will stay.'],
 ])('a deal with %s and %s', (organization_name, contact_name, text) => {
   expect(dealConsequences(aDeal({ organization_name, contact_name }))).toBe(
-    'Its stage changes will be deleted too. ' + text,
+    'It has no activities or stage changes. ' + text,
   )
 })
 

@@ -129,6 +129,7 @@ class DealRow(BaseModel):
     closed_on: date | None
     position: int
     activity_count: int
+    stage_change_count: int
 
 
 class OrganizationDetail(OrganizationRow):

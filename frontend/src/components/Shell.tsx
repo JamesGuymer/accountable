@@ -1,5 +1,5 @@
 import { Building2, Handshake, LayoutDashboard, SquareKanban, Users } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Notice } from './Notice'
 
 const SECTIONS = [
@@ -10,8 +10,12 @@ const SECTIONS = [
   { name: 'Pipeline', to: '/pipeline', icon: SquareKanban },
 ]
 
-/** The navigation down the left side, with the current page beside it. */
+/**
+ * The navigation down the left side, with the current page beside it. Each address starts its page afresh, so a form
+ * left open on one record can't be saved to another.
+ */
 export function Shell() {
+  const { pathname } = useLocation()
   return (
     <div className="grid grid-cols-[122px_minmax(0,1fr)] pr-6 pb-10">
       <header className="pt-[30px]">
@@ -37,7 +41,7 @@ export function Shell() {
         </div>
       </header>
       <main className="min-w-0 pt-[26px]">
-        <Outlet />
+        <Outlet key={pathname} />
       </main>
       <Notice />
     </div>

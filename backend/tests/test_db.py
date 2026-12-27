@@ -1,5 +1,8 @@
-import time
-from datetime import UTC, date, timedelta
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date
 from pathlib import Path
 
 import pytest
@@ -11,7 +14,9 @@ from backend import seed
 from backend.app import create_app
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.db import Db, current_time, database_path, open_engine
-from backend.tests.conftest import NOW
+from backend.tests.conftest import NOW, add
+
+ROOT = Path(__file__).parents[2]
 
 
 def count(engine: Engine) -> int:
@@ -60,7 +65,7 @@ def with_save_route(app: FastAPI) -> FastAPI:
 
 def test_a_save_is_stored_before_it_is_reported(engine: Engine):
     app = with_save_route(create_app())
-    assert TestClient(app).post("/api/save").json() == "saved"
+    assert TestClient(app, base_url="http://localhost").post("/api/save").json() == "saved"
     assert count(engine) == 1
 
 
@@ -71,7 +76,16 @@ def test_a_failed_commit_returns_an_error(engine: Engine):
     def fail(connection: Connection):
         raise RuntimeError("the disk is full")
 
-    assert TestClient(app, raise_server_exceptions=False).post("/api/save").status_code == 500
+    assert TestClient(app, base_url="http://localhost", raise_server_exceptions=False).post("/api/save").status_code == 500
+
+
+def test_saves_at_the_same_moment_take_turns(client: TestClient):
+    def rename(id: int) -> set[int]:
+        return {client.patch(f"/api/deals/{id}", json={"name": f"Audit {n}"}).status_code for n in range(40)}
+
+    deals = [add(client, "deals")["id"] for _ in range(2)]
+    with ThreadPoolExecutor() as pool:
+        assert list(pool.map(rename, deals)) == [{200}, {200}]
 
 
 def test_the_database_file_is_in_the_data_folder_unless_told_otherwise(monkeypatch: pytest.MonkeyPatch):
@@ -99,9 +113,9 @@ def test_an_activity_belongs_to_exactly_one_contact_or_deal(db: Connection):
             db.execute(insert(activities).values(**note, **links))
 
 
-def test_now_is_in_the_time_zone_of_this_computer(monkeypatch: pytest.MonkeyPatch):
-    with monkeypatch.context() as patch:
-        patch.setenv("TZ", "Asia/Tokyo")
-        time.tzset()
-        assert current_time().utcoffset() == timedelta(hours=9)
-    time.tzset()
+def test_now_is_in_the_time_zone_of_this_computer():
+    """A new process reads the zone from TZ when it starts, on Windows too. "JST-9" is Tokyo, 9 hours ahead."""
+    show_offset = "from backend.db import current_time; print(current_time().utcoffset())"
+    command = [sys.executable, "-c", show_offset]
+    offset = subprocess.check_output(command, cwd=ROOT, env=os.environ | {"TZ": "JST-9"}, text=True)
+    assert offset.strip() == "9:00:00"

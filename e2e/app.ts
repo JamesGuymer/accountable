@@ -1,4 +1,4 @@
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
+import { type ChildProcess, execSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -16,15 +16,14 @@ export const testEnv = {
   ACCOUNTABLE_WEB_PORT: String(5273 + copy),
 }
 
-const npm = (script: string, env: typeof testEnv) =>
-  [`npm`, ['run', script], { cwd: root, env: { ...process.env, ...env }, stdio: 'ignore' }] as const
+const options = (env: typeof testEnv) => ({ cwd: root, env: { ...process.env, ...env }, stdio: 'ignore' }) as const
 
-/** Puts the sample data back, as `npm run seed` does. */
-export const resetData = (env = testEnv) => execFileSync(...npm('seed', env))
+/** Puts the sample data back. Like `startApp`, it goes through a shell, as Windows can't start npm without one. */
+export const resetData = (env = testEnv) => execSync('npm run seed', options(env))
 
 /** Starts another copy of the app, as `npm run dev` does, and waits until it answers. */
 export async function startApp(env: typeof testEnv) {
-  const app = spawn(...npm('dev', env))
+  const app = spawn('npm run dev', { ...options(env), shell: true })
   const url = `http://localhost:${env.ACCOUNTABLE_WEB_PORT}/api/dashboard`
   while (app.exitCode === null && !(await fetch(url).catch(() => null))?.ok) await wait(200)
   if (app.exitCode !== null) throw new Error(`The app stopped with code ${app.exitCode}`)

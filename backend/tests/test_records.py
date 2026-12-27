@@ -115,7 +115,8 @@ def test_rows_have_the_names_and_counts_the_screens_show(client: TestClient, lin
     assert (contact["organization_name"], contact["deal_count"], contact["activity_count"]) == ("Northwind Foods", 1, 1)
     assert [deal["id"] for deal in contact["deals"]] == [linked["deal"]]
     deal = get(client, f"deals/{linked['deal']}")
-    assert (deal["organization_name"], deal["contact_name"], deal["activity_count"]) == ("Northwind Foods", "Dale Okafor", 1)
+    assert (deal["organization_name"], deal["contact_name"]) == ("Northwind Foods", "Dale Okafor")
+    assert (deal["activity_count"], deal["stage_change_count"]) == (1, 1)
 
 
 def test_deleting_an_organization_keeps_its_contacts_and_deals(client: TestClient, linked: dict[str, int]):

@@ -5,13 +5,14 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.crm.schemas import DealEdit, DealRow, Move, NewDeal, TimelineEntry
 from backend.crm.stages import OPEN_STAGES, PROBABILITY, Stage, enter_stage, place, place_on_top
-from backend.crm.tables import activities, contacts, deals, organizations
+from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
 from backend.crm.timeline import timeline
 from backend.db import Db, Now, only
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
 activity_count = select(func.count()).where(activities.c.deal_id == deals.c.id).scalar_subquery()
+stage_change_count = select(func.count()).where(stage_changes.c.deal_id == deals.c.id).scalar_subquery()
 
 ROWS = (
     select(
@@ -19,6 +20,7 @@ ROWS = (
         organizations.c.name.label("organization_name"),
         contacts.c.name.label("contact_name"),
         activity_count.label("activity_count"),
+        stage_change_count.label("stage_change_count"),
     )
     .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
     .outerjoin(contacts, deals.c.contact_id == contacts.c.id)

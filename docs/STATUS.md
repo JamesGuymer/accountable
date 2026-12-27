@@ -12,6 +12,24 @@ The MVP in `docs/spec.md` is built, following `docs/plan.md`. Its owner still ha
 - [x] Phase 8: the dashboard
 - [ ] Phase 9: finish. Everything is done except the owner's approval of the screens
 
+## Review findings
+
+From the review of `mvp` against `main` with `docs/REVIEW.md`, on December 27, 2026. All are fixed. The Windows fix hasn't been tried on Windows.
+
+Important:
+
+- [x] An edit could be saved over the wrong record, when the browser jumped back from one record's page to another of the same kind with the form open
+- [x] A deal's probability set by hand was lost when another stage was chosen in the form and then the first one again (`STG-3`)
+- [x] `community_contributions/` had been deleted, which also broke a link in `README.md`
+- [x] `npm test` couldn't pass on Windows, because of `time.tzset()` in `test_db.py` and how `e2e/app.ts` starts npm
+
+Nits:
+
+- [x] `.claude/settings.json` allowed `npn test` instead of `npm test`
+- [x] Two saves at the same moment could fail with "database is locked"
+- [x] The dialog for deleting a deal didn't count its stage changes, and mentioned them when there were none (`DEL-1`)
+- [x] The API answered requests addressed to any host name
+
 ## Set up once, online
 
 Install [Node.js](https://nodejs.org) 24.15 or later (or 26 or later) and [uv](https://docs.astral.sh/uv/), then run this in the repo's root:

@@ -31,9 +31,10 @@ export function DealForm({ deal, start, onClose }: Props) {
   const [expected, setExpected] = useState(deal?.expected_close_on ?? '')
   const [closed, setClosed] = useState(deal?.closed_on ?? today())
 
+  /** Going back to the deal's own stage brings back its probability and closing date. */
   const chooseStage = (next: Stage) => {
     setStage(next)
-    setProbability(String(PROBABILITY[next]))
+    setProbability(String(next === deal?.stage ? deal.probability : PROBABILITY[next]))
     setClosed((next === deal?.stage && deal.closed_on) || today())
   }
   const chooseContact = (id: number | null) => {

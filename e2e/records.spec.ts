@@ -174,7 +174,7 @@ test('a deal can be added, found, sorted, edited and deleted', async ({ page }) 
 
   await page.getByRole('button', { name: 'Delete Wind turbine' }).click()
   expect(await confirmDelete(page)).toContain(
-    'Delete Wind turbine? Its stage changes will be deleted too. Its organization and main contact will stay.',
+    'Delete Wind turbine? Its 1 stage change will be deleted too. Its organization and main contact will stay.',
   )
   await page.reload()
   await expect(row(page, 'Solar canopy')).toBeVisible()
@@ -298,6 +298,23 @@ for (const [kind, name] of [
     await expect(row(page, 'Renamed')).toHaveCount(0)
   })
 }
+
+test("an open form doesn't follow a jump back to another record of the same kind", async ({ page }) => {
+  const [organization] = await load<{ id: number }[]>(page, 'organizations')
+  const { name, contacts } = await load<OrganizationDetail>(page, `organizations/${organization.id}`)
+  const [first, second] = contacts
+  await page.goto(`/contacts/${first.id}`)
+  await page.getByRole('link', { name }).click()
+  await page.getByRole('link', { name: second.name }).click()
+  await expect(page.getByRole('heading', { name: second.name, level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+
+  await page.evaluate(() => history.go(-2))
+  await expect(page).toHaveURL(`/contacts/${first.id}`)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: first.name, level: 1 })).toBeVisible()
+})
 
 test('a contact and a deal added from an organization belong to it', async ({ page }) => {
   await page.goto('/organizations')

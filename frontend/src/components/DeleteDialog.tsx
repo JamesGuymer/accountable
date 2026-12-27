@@ -46,9 +46,15 @@ export function DeleteDialog({ kind, id, name, consequences, onClose, onDeleted 
 
 const sentences = (...parts: (string | false)[]) => parts.filter(Boolean).join(' ')
 
+/** "3 contacts and 1 deal", leaving out whichever there are none of. */
+const counts = (...parts: [number, string][]) =>
+  parts
+    .filter(([number]) => number)
+    .map(([number, noun]) => count(number, noun))
+    .join(' and ')
+
 export function organizationConsequences({ contact_count, deal_count }: OrganizationRow) {
-  const linked = [contact_count && count(contact_count, 'contact'), deal_count && count(deal_count, 'deal')]
-  const kept = linked.filter(Boolean).join(' and ')
+  const kept = counts([contact_count, 'contact'], [deal_count, 'deal'])
   return kept ? `Its ${kept} will stay, with no organization set.` : 'It has no contacts or deals.'
 }
 
@@ -60,13 +66,12 @@ export function contactConsequences({ deal_count, activity_count }: ContactRow) 
   )
 }
 
-export function dealConsequences({ activity_count, organization_name, contact_name }: DealRow) {
+export function dealConsequences({ activity_count, stage_change_count, organization_name, contact_name }: DealRow) {
+  const deleted = counts([activity_count, 'activity'], [stage_change_count, 'stage change'])
   const kept = [organization_name && 'organization', contact_name && 'main contact'].filter(Boolean).join(' and ')
   return sentences(
-    activity_count
-      ? `The ${count(activity_count, 'activity')} logged on it and its stage changes will be deleted too.`
-      : 'Its stage changes will be deleted too.',
-    kept && `Its ${kept} will stay.`,
+    deleted ? `Its ${deleted} will be deleted too.` : 'It has no activities or stage changes.',
+    kept !== '' && `Its ${kept} will stay.`,
   )
 }
 

@@ -22,6 +22,7 @@ export const aDeal = (fields: Partial<DealRow> = {}): DealRow => ({
   closed_on: null,
   position: 0,
   activity_count: 0,
+  stage_change_count: 0,
   ...fields,
 })
 

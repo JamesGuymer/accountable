@@ -41,6 +41,7 @@ export type DealRow = {
   closed_on: string | null
   position: number
   activity_count: number
+  stage_change_count: number
 }
 
 export type OrganizationDetail = OrganizationRow & { contacts: ContactRow[]; deals: DealRow[] }
