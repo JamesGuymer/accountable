@@ -11,7 +11,9 @@ Status = Literal["lead", "qualified", "customer"]
 ActivityType = Literal["note", "call", "email"]
 
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
-OptionalText = Annotated[str | None, BeforeValidator(lambda text: text.strip() or None if isinstance(text, str) else text)]
+OptionalText = Annotated[
+    str | None, BeforeValidator(lambda text: text.strip() or None if isinstance(text, str) else text)
+]
 Dollars = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 Percentage = Annotated[int, Field(strict=True, ge=0, le=100)]
 
@@ -19,7 +21,8 @@ Percentage = Annotated[int, Field(strict=True, ge=0, le=100)]
 Id = Annotated[int, Field(ge=-(2**63), le=2**63 - 1)]
 
 # A day short of the first and last dates there are, so that every time has a date in UTC.
-HappenedAt = Annotated[AwareDatetime, Field(ge=datetime(1, 1, 2, tzinfo=UTC), le=datetime(9999, 12, 30, tzinfo=UTC))]
+EARLIEST, LATEST = datetime(1, 1, 2, tzinfo=UTC), datetime(9999, 12, 30, tzinfo=UTC)
+HappenedAt = Annotated[AwareDatetime, Field(ge=EARLIEST, le=LATEST)]
 
 
 # An edit changes only the fields it's sent, so the defaults of the Edit shapes are never saved.
@@ -77,7 +80,7 @@ class Move(BaseModel):
 class ActivityEdit(BaseModel):
     type: ActivityType = "note"
     description: RequiredText = ""
-    happened_at: HappenedAt = None
+    happened_at: HappenedAt = EARLIEST
     follow_up_on: date | None = None
     done: bool = False
 

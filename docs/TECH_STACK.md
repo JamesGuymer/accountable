@@ -12,7 +12,10 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
-- `npm test` runs all the tests and fails if any test fails
+- `npm test` runs all the tests and fails if any test fails, or if unit test coverage is under 80%
+- `npm run check` runs all the checks below and `npm test`, and fails if any of them fails
+- `npm run check:quick` does the same without the end-to-end tests
+- `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
@@ -24,3 +27,13 @@ Testing will cover:
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
 The tests use a database of their own, so running them never changes your data.
+
+The checks are:
+
+1. Prettier and ESLint for the frontend, with the recommended TypeScript, React Hooks and accessibility rules
+2. ruff for the backend's formatting and linting
+3. A cyclomatic complexity of at most 15 for each function, in both
+4. tsc for the types in the frontend and the end-to-end tests, and ty for the backend's
+5. gitleaks for secrets, in every commit and in the files on disk. Only a git-ignored `.env` may hold them
+
+typescript-eslint doesn't support TypeScript 7 yet. So, as Microsoft recommends, the `typescript` package is TypeScript 6 for ESLint to use, and `@typescript/native` is TypeScript 7, which provides `tsc`.

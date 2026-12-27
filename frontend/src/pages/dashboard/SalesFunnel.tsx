@@ -76,7 +76,12 @@ function Band({ step: { stage, value, moved_on, place }, top, values, left, widt
         {compactMoney(value)}
       </text>
       {moved_on !== null && (
-        <Share percentage={moved_on} from={center + half[place + 1] + 8} to={left + width + 12} y={top + BAND + GAP / 2} />
+        <Share
+          percentage={moved_on}
+          from={center + half[place + 1] + 8}
+          to={left + width + 12}
+          y={top + BAND + GAP / 2}
+        />
       )}
     </g>
   )

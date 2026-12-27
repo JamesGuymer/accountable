@@ -1,8 +1,10 @@
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine
 
@@ -39,10 +41,15 @@ def db(engine: Engine) -> Iterator[Connection]:
 
 
 @pytest.fixture
-def client(engine: Engine) -> TestClient:
-    """The API on an empty database, at a fixed time."""
+def app(engine: Engine) -> FastAPI:
+    """The app on an empty database, at a fixed time."""
     app = create_app()
     app.dependency_overrides[current_time] = lambda: NOW
+    return app
+
+
+@pytest.fixture
+def client(app: FastAPI) -> TestClient:
     return TestClient(app, base_url="http://localhost")
 
 
@@ -59,7 +66,7 @@ def add(client: TestClient, kind: str, **fields) -> dict:
     return response.json()
 
 
-def get(client: TestClient, path: str) -> dict | list:
+def get(client: TestClient, path: str) -> Any:
     response = client.get(f"/api/{path}")
     assert response.status_code == 200, response.text
     return response.json()

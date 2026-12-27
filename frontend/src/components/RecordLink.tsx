@@ -1,6 +1,11 @@
 import { Link } from 'react-router'
 
-type Props = { kind: 'organizations' | 'contacts' | 'deals'; id: number | null; name: string | null; className?: string }
+type Props = {
+  kind: 'organizations' | 'contacts' | 'deals'
+  id: number | null
+  name: string | null
+  className?: string
+}
 
 /** A record's name, which opens its page. Shows nothing when there is no record. */
 export const RecordLink = ({ kind, id, name, className = '' }: Props) =>

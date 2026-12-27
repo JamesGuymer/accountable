@@ -14,7 +14,7 @@ from sqlalchemy import Connection, Engine, delete, event, func, insert, inspect,
 from backend import seed
 from backend.app import create_app
 from backend.crm.tables import activities, contacts, deals, organizations
-from backend.db import Db, current_time, database_path, open_engine
+from backend.db import Db, database_path, open_engine
 from backend.tests.conftest import NOW, add
 
 ROOT = Path(__file__).parents[2]
@@ -22,7 +22,7 @@ ROOT = Path(__file__).parents[2]
 
 def count(engine: Engine) -> int:
     with engine.connect() as connection:
-        return connection.scalar(select(func.count()).select_from(organizations))
+        return connection.execute(select(func.count()).select_from(organizations)).scalar_one()
 
 
 def test_a_new_database_gets_the_sample_data(path: Path):
@@ -77,7 +77,9 @@ def test_a_failed_commit_returns_an_error(engine: Engine):
     def fail(connection: Connection):
         raise RuntimeError("the disk is full")
 
-    assert TestClient(app, base_url="http://localhost", raise_server_exceptions=False).post("/api/save").status_code == 500
+    assert (
+        TestClient(app, base_url="http://localhost", raise_server_exceptions=False).post("/api/save").status_code == 500
+    )
 
 
 def test_saves_at_the_same_moment_take_turns(client: TestClient):
@@ -119,7 +121,9 @@ def test_an_amount_date_and_time_come_back_as_they_went_in(db: Connection):
 
 def test_an_activity_belongs_to_exactly_one_contact_or_deal(db: Connection):
     db.execute(insert(contacts).values(id=1, name="Dale", status="lead", created_at=NOW))
-    db.execute(insert(deals).values(id=1, name="Audit", stage="new", value=0, probability=10, position=0, created_at=NOW))
+    db.execute(
+        insert(deals).values(id=1, name="Audit", stage="new", value=0, probability=10, position=0, created_at=NOW)
+    )
     note = {"type": "note", "description": "Called", "happened_at": NOW, "done": False}
     for links in [{}, {"contact_id": 1, "deal_id": 1}]:
         with pytest.raises(Exception, match="CHECK constraint"), db.begin_nested():

@@ -10,8 +10,14 @@ KINDS = ["organizations", "contacts", "deals"]
     ("kind", "fields"),
     [
         ("organizations", {"name": "Northwind", "website": "northwind.example", "industry": "Retail", "notes": "Big"}),
-        ("contacts", {"name": "Dale", "email": "d@x.example", "phone": "555", "job_title": "Buyer", "status": "customer"}),
-        ("deals", {"name": "Audit", "stage": "proposal", "value": 500, "probability": 40, "expected_close_on": "2027-01-04"}),
+        (
+            "contacts",
+            {"name": "Dale", "email": "d@x.example", "phone": "555", "job_title": "Buyer", "status": "customer"},
+        ),
+        (
+            "deals",
+            {"name": "Audit", "stage": "proposal", "value": 500, "probability": 40, "expected_close_on": "2027-01-04"},
+        ),
     ],
 )
 def test_add_read_edit_and_delete(client: TestClient, kind: str, fields: dict):
@@ -167,4 +173,3 @@ def test_deleting_a_deal_deletes_its_activities_and_stage_changes(client: TestCl
     remove(client, f"deals/{linked['deal']}")
     assert [entry["contact"]["id"] for entry in get(client, "dashboard")["recent"]] == [linked["contact"]]
     assert (len(get(client, "organizations")), len(get(client, "contacts"))) == (1, 2)
-

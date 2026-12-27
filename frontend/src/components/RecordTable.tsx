@@ -132,7 +132,12 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
                     </td>
                   ))}
                   <td className="rounded-r-lg py-1 pr-2 text-right whitespace-nowrap">
-                    <button type="button" aria-label={`Edit ${row.name}`} onClick={() => props.onEdit(row)} className="btn-icon">
+                    <button
+                      type="button"
+                      aria-label={`Edit ${row.name}`}
+                      onClick={() => props.onEdit(row)}
+                      className="btn-icon"
+                    >
                       <Pencil size={15} aria-hidden />
                     </button>
                     <button

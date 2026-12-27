@@ -1,0 +1,7 @@
+# For scanning the files in the folder, where the git-ignored .env is allowed to hold secrets.
+# The scan of the commits doesn't use this, so it still catches a .env that was committed.
+[extend]
+useDefault = true
+
+[[allowlists]]
+paths = ['''(^|/)\.env$''']

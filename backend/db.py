@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import URL, Connection, DateTime, Engine, MetaData, TypeDecorator, create_engine, event
+from sqlalchemy import URL, Connection, DateTime, Engine, MetaData, Table, TypeDecorator, create_engine, event, insert
 
 metadata = MetaData()
 
@@ -62,6 +62,11 @@ def current_time() -> datetime:
 # With the function scope, the transaction is committed before the response is sent.
 Db = Annotated[Connection, Depends(open_transaction, scope="function")]
 Now = Annotated[datetime, Depends(current_time)]
+
+
+def insert_row(connection: Connection, table: Table, **values) -> int:
+    """Adds a row and returns its id."""
+    return connection.execute(insert(table).values(values).returning(table.c.id)).scalar_one()
 
 
 def only[Row](rows: Sequence[Row], kind: str) -> Row:

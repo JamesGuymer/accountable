@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { bandPath, halfWidths, labelFits } from './funnelShape'
 
-const band = (values: number[], i: number) => bandPath({ center: 100, top: 0, height: 60, half: halfWidths(values, 200) }, i)
+const band = (values: number[], i: number) =>
+  bandPath({ center: 100, top: 0, height: 60, half: halfWidths(values, 200) }, i)
 
 test('each band starts as wide as its value and ends as wide as the next', () => {
   const path = band([100, 80, 40, 20], 1)
@@ -20,19 +21,22 @@ test('the last band is straight', () => {
 test('one curve runs through the join of two bands', () => {
   const half = halfWidths([100, 80, 40, 20], 200)
   const steepness = (path: string, control: number, end: number) => {
-    const points = path.match(/C([^H]+)H/)![1].split(' ').map((point) => point.split(',').map(Number))
+    const points = path
+      .match(/C([^H]+)H/)![1]
+      .split(' ')
+      .map((point) => point.split(',').map(Number))
     return (points[end][0] - points[control][0]) / (points[end][1] - points[control][1])
   }
   const upper = bandPath({ center: 100, top: 0, height: 60, half }, 1)
   const lower = bandPath({ center: 100, top: 60, height: 60, half }, 2)
-  const start = lower.match(/^M([\d.]+),([\d.]+)C([\d.]+),([\d.]+)/)!.slice(1).map(Number)
+  const start = lower
+    .match(/^M([\d.]+),([\d.]+)C([\d.]+),([\d.]+)/)!
+    .slice(1)
+    .map(Number)
   expect((start[2] - start[0]) / (start[3] - start[1])).toBeCloseTo(steepness(upper, 1, 2))
 })
 
-test.each([
-  [[0, 0, 0, 0, 0]],
-  [[100, 50, 0, 0, 0]],
-])('values of 0 leave no NaN in %j', (values) => {
+test.each([[[0, 0, 0, 0, 0]], [[100, 50, 0, 0, 0]]])('values of 0 leave no NaN in %j', (values) => {
   for (const i of values.keys()) expect(band(values, i)).not.toMatch(/NaN|Infinity/)
 })
 

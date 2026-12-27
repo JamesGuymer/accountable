@@ -1,13 +1,13 @@
 from datetime import date
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend.crm.schemas import DealEdit, DealRow, Id, Move, NewDeal, TimelineEntry
 from backend.crm.stages import OPEN_STAGES, PROBABILITY, Stage, enter_stage, place, place_on_top
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
 from backend.crm.timeline import timeline
-from backend.db import Db, Now, only
+from backend.db import Db, Now, insert_row, only
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -82,7 +82,7 @@ def add_deal(deal: NewDeal, db: Db, now: Now):
     given = given_by_hand(deal)
     check(deal.stage, given, now.date())
     fields = deal.model_dump(exclude={"closed_on"})
-    id = db.execute(insert(deals).values(**fields, position=0, created_at=now)).inserted_primary_key[0]
+    id = insert_row(db, deals, **fields, position=0, created_at=now)
     enter_stage(db, id, deal.stage, now, from_stage=None)
     save(db, id, given)
     place_on_top(db, id, deal.stage)

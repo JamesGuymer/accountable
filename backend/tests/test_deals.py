@@ -3,7 +3,7 @@ from collections.abc import Callable
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.crm.stages import PROBABILITY, STAGES
+from backend.crm.stages import PROBABILITY, STAGES, Stage
 from backend.tests.conftest import add, edit, get
 
 TODAY, YESTERDAY, TOMORROW = "2026-12-26", "2026-12-25", "2026-12-27"
@@ -36,11 +36,15 @@ def move_to(client: TestClient, stage: str, contact: int) -> int:
 
 @pytest.mark.parametrize("way", [add_at, edit_to, move_to])
 @pytest.mark.parametrize("stage", STAGES)
-def test_adding_editing_and_moving_follow_the_same_rules(client: TestClient, way: Callable, stage: str):
+def test_adding_editing_and_moving_follow_the_same_rules(client: TestClient, way: Callable, stage: Stage):
     contact = add(client, "contacts")["id"]
     deal = get(client, f"deals/{way(client, stage, contact)}")
     closed = stage in ("won", "lost")
-    assert (deal["stage"], deal["probability"], deal["closed_on"]) == (stage, PROBABILITY[stage], TODAY if closed else None)
+    assert (deal["stage"], deal["probability"], deal["closed_on"]) == (
+        stage,
+        PROBABILITY[stage],
+        TODAY if closed else None,
+    )
     assert get(client, f"contacts/{contact}")["status"] == ("customer" if stage == "won" else "lead")
 
 

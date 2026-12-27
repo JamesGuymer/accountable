@@ -1,6 +1,7 @@
 """The dashboard's figures and lists."""
 
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import date, datetime
 
 from fastapi import APIRouter
@@ -64,7 +65,7 @@ def stages_reached(deal: Row, visited: set[Stage]) -> list[Stage]:
     return OPEN_STAGES[: OPEN_STAGES.index(furthest_stage(deal.stage, visited)) + 1]
 
 
-def funnel(rows: list[Row], changes: list[Row]) -> list[dict]:
+def funnel(rows: Sequence[Row], changes: Sequence[Row]) -> list[dict]:
     visited = defaultdict(set)
     for change in changes:
         visited[change.deal_id] |= {change.from_stage, change.to_stage}

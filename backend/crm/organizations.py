@@ -1,12 +1,12 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend.crm.contacts import contact_rows
 from backend.crm.deals import deal_rows
 from backend.crm.schemas import Id, NewOrganization, OrganizationDetail, OrganizationEdit, OrganizationRow
 from backend.crm.stages import OPEN_STAGES
 from backend.crm.tables import contacts, deals, organizations
-from backend.db import Db, Now, only
+from backend.db import Db, Now, insert_row, only
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
@@ -45,8 +45,7 @@ def get_organization(id: Id, db: Db):
 
 @router.post("", response_model=OrganizationRow, status_code=201)
 def add_organization(organization: NewOrganization, db: Db, now: Now):
-    values = organization.model_dump()
-    id = db.execute(insert(organizations).values(**values, created_at=now)).inserted_primary_key[0]
+    id = insert_row(db, organizations, **organization.model_dump(), created_at=now)
     return find(db, id)
 
 

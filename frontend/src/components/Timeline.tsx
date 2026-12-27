@@ -16,9 +16,7 @@ export const ENTRY_ICONS = { note: StickyNote, call: Phone, email: Mail, stage_c
 
 /** What an entry says: an activity's description, or the stages a deal moved between. */
 export const entryText = (entry: TimelineEntry) =>
-  entry.kind === 'activity'
-    ? entry.description!
-    : `Moved from ${label(entry.from_stage!)} to ${label(entry.to_stage!)}`
+  entry.kind === 'activity' ? entry.description! : `Moved from ${label(entry.from_stage!)} to ${label(entry.to_stage!)}`
 
 type Props = { kind: 'contacts' | 'deals'; id: number }
 

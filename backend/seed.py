@@ -98,7 +98,9 @@ BOARD = [
     Sale("proposal", "Pool heat pump", "Brightwater Aquatics", 52_500, -4),
     Sale("proposal", "Boiler replacement", "Greenhaven Care Homes", 41_000, 25),
     Sale("proposal", "Workshop extraction", "Hollis Joinery", 18_900, 19, probability=60),
-    Sale("negotiation", "Heat pump install", "St. Brendan's Clinic", 58_000, 17, probability=85, moved=(3, time(15, 15))),
+    Sale(
+        "negotiation", "Heat pump install", "St. Brendan's Clinic", 58_000, 17, probability=85, moved=(3, time(15, 15))
+    ),
     Sale("negotiation", "Solar canopy", "Tidewater Brewing", 74_000, -3),
     Sale("negotiation", "Compressed air refit", "Ironbridge Fabrication", 47_500, 13),
     Sale("negotiation", "Annual service plan", "Dunmore Packaging", 12_400, 5),
@@ -232,7 +234,14 @@ def history(sale: Sale, place: int, now: datetime) -> list[tuple[Stage, datetime
 
 def organization_rows(now: datetime) -> list[dict]:
     return [
-        {"id": id, "name": name, "industry": industry, "website": website, "notes": notes, "created_at": at(now, 480, time(9))}
+        {
+            "id": id,
+            "name": name,
+            "industry": industry,
+            "website": website,
+            "notes": notes,
+            "created_at": at(now, 480, time(9)),
+        }
         for id, (name, industry, website, notes, *_) in enumerate(ORGANIZATIONS, start=1)
     ]
 
@@ -295,7 +304,9 @@ def set_statuses(people: list[dict], sales: list[dict]) -> None:
     bought = {sale["contact_id"] for sale in sales if sale["stage"] == "won"}
     under_way = {sale["contact_id"] for sale in sales if sale["stage"] in ("qualified", "proposal", "negotiation")}
     for person in people:
-        person["status"] = "customer" if person["id"] in bought else "qualified" if person["id"] in under_way else "lead"
+        person["status"] = (
+            "customer" if person["id"] in bought else "qualified" if person["id"] in under_way else "lead"
+        )
 
 
 def activity_rows(now: datetime, people: list[dict], sales: list[dict]) -> list[dict]:
@@ -303,7 +314,9 @@ def activity_rows(now: datetime, people: list[dict], sales: list[dict]) -> list[
     on_people = [{"contact_id": person["id"], "deal_id": None} for person in people]
     on_deals = [{"contact_id": None, "deal_id": sale["id"]} for sale in sales]
     links = {person["name"]: link for person, link in zip(people, on_people)}
-    links |= {(sale["name"], organization_names[sale["organization_id"] - 1]): link for sale, link in zip(sales, on_deals)}
+    links |= {
+        (sale["name"], organization_names[sale["organization_id"] - 1]): link for sale, link in zip(sales, on_deals)
+    }
     recent = [
         {
             "type": type,

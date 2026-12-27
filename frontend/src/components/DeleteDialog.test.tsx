@@ -42,5 +42,7 @@ test.each([
 })
 
 test('an activity', () => {
-  expect(activityConsequences(anActivity())).toBe('"Talked through the quote" will be deleted. Rooftop solar will stay.')
+  expect(activityConsequences(anActivity())).toBe(
+    '"Talked through the quote" will be deleted. Rooftop solar will stay.',
+  )
 })

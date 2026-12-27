@@ -10,6 +10,8 @@ import { label } from '../../lib/stages'
 
 export const STATUSES: Status[] = ['lead', 'qualified', 'customer']
 
+const NEW = { name: '', status: 'lead' as Status, email: null, phone: null, job_title: null }
+
 /** `organizationId` is chosen already when adding a contact from an organization's page. */
 type Props = { contact?: ContactRow; organizationId?: number; onClose: () => void }
 
@@ -18,12 +20,13 @@ export function ContactForm({ contact: latest, organizationId, onClose }: Props)
   const [contact] = useState(latest)
   const save = useSave('contacts', IN_DIALOG)
   const organizations = useOrganizations().data ?? []
-  const [name, setName] = useState(contact?.name ?? '')
-  const [status, setStatus] = useState<Status>(contact?.status ?? 'lead')
-  const [email, setEmail] = useState(contact?.email ?? '')
-  const [phone, setPhone] = useState(contact?.phone ?? '')
-  const [jobTitle, setJobTitle] = useState(contact?.job_title ?? '')
-  const [organization, setOrganization] = useState(contact?.organization_id ?? organizationId ?? null)
+  const first = contact ?? { ...NEW, organization_id: organizationId ?? null }
+  const [name, setName] = useState(first.name)
+  const [status, setStatus] = useState(first.status)
+  const [email, setEmail] = useState(first.email ?? '')
+  const [phone, setPhone] = useState(first.phone ?? '')
+  const [jobTitle, setJobTitle] = useState(first.job_title ?? '')
+  const [organization, setOrganization] = useState(first.organization_id)
   const fields = {
     name,
     status,

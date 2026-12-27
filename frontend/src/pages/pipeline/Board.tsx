@@ -39,7 +39,11 @@ export function Board({ columns, onMove, onAdd }: Props) {
   // A dropped card stays where it landed until the columns catch up with it.
   const isCurrent = dragged && (dragged.droppedOn === null || dragged.droppedOn === columns)
   const shown = isCurrent ? dragged.order : saved
-  const deals = new Map(Object.values(columns).flat().map((deal) => [deal.id, deal]))
+  const deals = new Map(
+    Object.values(columns)
+      .flat()
+      .map((deal) => [deal.id, deal]),
+  )
   const largest = Math.max(1, ...[...deals.values()].map((deal) => deal.value))
 
   return (

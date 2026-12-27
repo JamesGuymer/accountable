@@ -23,7 +23,12 @@ const COLUMNS: Column<OrganizationRow>[] = [
     cell: (row) => row.website && <WebsiteLink website={row.website} />,
   },
   { heading: 'Contacts', sort: (row) => row.contact_count, text: (row) => String(row.contact_count), numeric: true },
-  { heading: 'Open deals', sort: (row) => row.open_deal_count, text: (row) => String(row.open_deal_count), numeric: true },
+  {
+    heading: 'Open deals',
+    sort: (row) => row.open_deal_count,
+    text: (row) => String(row.open_deal_count),
+    numeric: true,
+  },
 ]
 
 export function OrganizationsPage() {

@@ -40,7 +40,11 @@ test('an activity can be marked done, and not done again', async () => {
 test('an activity without a follow-up date has nothing to mark done', async () => {
   showTimeline([anActivity()])
   const entry = (await screen.findByText('Talked through the quote')).closest('li')!
-  expect(within(entry).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Edit', 'Delete'])
+  expect(
+    within(entry)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label')),
+  ).toEqual(['Edit', 'Delete'])
 })
 
 test("a contact's timeline labels what belongs to a deal", async () => {

@@ -22,5 +22,10 @@ test('expected revenue is value times probability, rounded once with halves up',
   expect(expectedRevenue([{ value: 10, probability: 25 }])).toBe(3)
   expect(expectedRevenue([{ value: 14, probability: 25 }])).toBe(4)
   expect(expectedRevenue([{ value: 1, probability: 49 }])).toBe(0)
-  expect(expectedRevenue([{ value: 10, probability: 25 }, { value: 10, probability: 25 }])).toBe(5)
+  expect(
+    expectedRevenue([
+      { value: 10, probability: 25 },
+      { value: 10, probability: 25 },
+    ]),
+  ).toBe(5)
 })

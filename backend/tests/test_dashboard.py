@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.db import current_time
@@ -49,12 +50,22 @@ def test_expected_revenue_ending_in_50_cents_rounds_up(client: TestClient):
     assert dashboard(client)["headline"]["expected_revenue"] == 5
 
 
-def test_twelve_months_across_a_new_year_with_empty_ones(client: TestClient):
-    client.app.dependency_overrides[current_time] = lambda: datetime(2027, 2, 10, tzinfo=NEW_YORK)
-    for value, closed_on in [(1, "2026-02-28"), (10, "2026-03-01"), (100, "2026-12-31"), (1000, "2026-12-01"), (5, "2027-02-10")]:
+def test_twelve_months_across_a_new_year_with_empty_ones(app: FastAPI, client: TestClient):
+    app.dependency_overrides[current_time] = lambda: datetime(2027, 2, 10, tzinfo=NEW_YORK)
+    for value, closed_on in [
+        (1, "2026-02-28"),
+        (10, "2026-03-01"),
+        (100, "2026-12-31"),
+        (1000, "2026-12-01"),
+        (5, "2027-02-10"),
+    ]:
         add(client, "deals", stage="won", value=value, closed_on=closed_on)
     months = dashboard(client)["months"]
-    assert [month["month"] for month in months] == [*(f"2026-{number:02}" for number in range(3, 13)), "2027-01", "2027-02"]
+    assert [month["month"] for month in months] == [
+        *(f"2026-{number:02}" for number in range(3, 13)),
+        "2027-01",
+        "2027-02",
+    ]
     assert {month["month"]: (month["revenue"], month["deals"]) for month in months if month["deals"]} == {
         "2026-03": (10, 1),
         "2026-12": (1100, 2),
@@ -66,7 +77,10 @@ def test_a_closing_date_edited_to_last_month_moves_the_revenue_there(client: Tes
     id = add(client, "deals", stage="won", value=700)["id"]
     assert dashboard(client)["months"][-1] == {"month": "2026-12", "revenue": 700, "deals": 1}
     edit(client, f"deals/{id}", closed_on="2026-11-30")
-    assert [(month["month"], month["revenue"]) for month in dashboard(client)["months"][-2:]] == [("2026-11", 700), ("2026-12", 0)]
+    assert [(month["month"], month["revenue"]) for month in dashboard(client)["months"][-2:]] == [
+        ("2026-11", 700),
+        ("2026-12", 0),
+    ]
 
 
 def test_the_funnel_counts_a_deal_up_to_the_furthest_stage_it_reached(client: TestClient):
@@ -89,7 +103,13 @@ def test_the_funnel_counts_a_deal_up_to_the_furthest_stage_it_reached(client: Te
 
 def test_a_stage_with_no_value_has_no_share(client: TestClient):
     add(client, "deals", value=50)
-    assert funnel(client) == {"new": (50, 0), "qualified": (0, None), "proposal": (0, None), "negotiation": (0, None), "won": (0, None)}
+    assert funnel(client) == {
+        "new": (50, 0),
+        "qualified": (0, None),
+        "proposal": (0, None),
+        "negotiation": (0, None),
+        "won": (0, None),
+    }
 
 
 def test_follow_ups_are_in_order_without_done_ones(client: TestClient):

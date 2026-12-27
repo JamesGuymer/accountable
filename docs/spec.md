@@ -210,6 +210,7 @@ Browser -> Vite :5173 -> /api -> FastAPI :8000 -> SQLite file
 | Database | SQLAlchemy Core 2.1 |
 | Starting both together | concurrently |
 | Tests | Vitest and Testing Library with jsdom, pytest with httpx2, Playwright Test with tree-kill |
+| Checks | Prettier, ESLint, ruff, ty and gitleaks |
 
 `LIB-3` Forms use the browser's own validation and React state, with no form library. The tables are created directly, with no migration tool, because the data can always be reset.
 
@@ -336,7 +337,7 @@ e2e/                      the browser tests
 ## Testing
 
 - `TEST-1` **Backend, pytest:** the records and links, stage-change rules, delete rules, card order, timelines, dashboard figures and sample data.
-- `TEST-2` **Frontend, Vitest:** the tables' search, sort and filter, the board's totals, the funnel's shape, late and overdue labels, timelines, dialogs and forms.
+- `TEST-2` **Frontend, Vitest:** the tables' search, sort and filter, the board's totals, the funnel's shape, late and overdue labels, timelines, dialogs, forms and pages.
 - `TEST-3` **End to end, Playwright in Chrome:** starting, restarting and resetting, every section, the record pages and timelines, an empty app and a salesperson's day from start to finish, with no errors in the browser's console.
 - `TEST-4` **By eye:** passing tests is necessary, but it isn't enough. Each new or changed screen is used in a real browser the way a salesperson would, with no errors in the console, and the project's owner has the final say on how it looks.
 

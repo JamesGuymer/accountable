@@ -38,9 +38,7 @@ export function DealPage() {
         Organization: deal.organization_id && (
           <RecordLink kind="organizations" id={deal.organization_id} name={deal.organization_name} />
         ),
-        'Main contact': deal.contact_id && (
-          <RecordLink kind="contacts" id={deal.contact_id} name={deal.contact_name} />
-        ),
+        'Main contact': deal.contact_id && <RecordLink kind="contacts" id={deal.contact_id} name={deal.contact_name} />,
       }}
       onEdit={() => setOpen('edit')}
       onDelete={() => setOpen('delete')}

@@ -13,8 +13,12 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks
 
-`npm test` runs every test: backend, frontend and end-to-end, with type checks. It stops at the first part that fails and exits with an error. It takes about two minutes and needs Google Chrome.
+`npm run check` runs every check, and fails if any of them fails: formatting, linting, types, a search for secrets, and `npm test`. It takes about two minutes, and needs Google Chrome and gitleaks.
 
-Run it before you call a piece of work finished, and fix any failure at its root cause. Never skip or weaken a test to make it pass.
+- `npm run check:quick` leaves out the end-to-end tests and takes about 10 seconds. Use it as you work
+- `npm run format` fixes the formatting
+- `npm test` runs only the tests: backend, frontend and end-to-end, with type checks. It stops at the first part that fails. Unit test coverage must be at least 80%
+
+Run `npm run check` before you call a piece of work finished, and fix any failure at its root cause. Never skip or weaken a test or a rule to make it pass. If a rule doesn't suit the project, ask first.

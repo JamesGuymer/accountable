@@ -16,8 +16,7 @@ export const addDays = (day: string, count: number) =>
   new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10)
 
 /** "Dec 26" */
-export const shortDate = (day: string) =>
-  localDay(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+export const shortDate = (day: string) => localDay(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
 /** "Dec 26, 2026" */
 export const fullDate = (day: string) =>
@@ -36,8 +35,7 @@ export const longDay = (day: string) =>
   localDay(day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 
 /** "Dec" for "2026-12" */
-export const shortMonth = (month: string) =>
-  localDay(`${month}-01`).toLocaleDateString('en-US', { month: 'short' })
+export const shortMonth = (month: string) => localDay(`${month}-01`).toLocaleDateString('en-US', { month: 'short' })
 
 /** A moment as a date and time field takes it, such as "2026-12-26T14:30" */
 export function momentField(moment: string) {

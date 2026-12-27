@@ -71,7 +71,11 @@ test('an edit sends only what was changed', async () => {
   await user.type(screen.getByLabelText('Description'), ' again')
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(sent).toHaveLength(1))
-  expect(sent[0]).toEqual({ method: 'PATCH', path: '/api/activities/8', body: { description: 'Talked through the quote again' } })
+  expect(sent[0]).toEqual({
+    method: 'PATCH',
+    path: '/api/activities/8',
+    body: { description: 'Talked through the quote again' },
+  })
 })
 
 test('a changed time is sent in UTC', async () => {

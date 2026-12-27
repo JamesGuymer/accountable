@@ -1,9 +1,9 @@
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from datetime import datetime, timedelta
 
 import pytest
-from sqlalchemy import Connection, Engine, delete, select, update
+from sqlalchemy import Connection, Engine, Row, delete, select, update
 
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
 from backend.db import metadata
@@ -50,7 +50,9 @@ def test_deals_are_won_in_each_of_the_last_12_months(filled: Connection, now: da
 
 def test_some_are_won_and_some_lost_in_the_last_30_days_and_one_today(filled: Connection, now: datetime):
     today = now.date()
-    recent = filled.execute(select(deals.c.stage, deals.c.closed_on).where(deals.c.closed_on > today - timedelta(days=30)))
+    recent = filled.execute(
+        select(deals.c.stage, deals.c.closed_on).where(deals.c.closed_on > today - timedelta(days=30))
+    )
     counts = Counter(row.stage for row in recent)
     assert counts["won"] >= 3 and counts["lost"] >= 3
     assert today in filled.scalars(select(deals.c.closed_on).where(deals.c.stage == "won")).all()
@@ -63,7 +65,9 @@ def test_some_deals_are_late_and_some_close_in_the_months_ahead(filled: Connecti
 
 
 def test_follow_ups_are_overdue_due_today_and_due_soon(filled: Connection, now: datetime):
-    due = filled.scalars(select(activities.c.follow_up_on).where(activities.c.follow_up_on.is_not(None), ~activities.c.done))
+    due = filled.scalars(
+        select(activities.c.follow_up_on).where(activities.c.follow_up_on.is_not(None), ~activities.c.done)
+    )
     days = [(day - now.date()).days for day in due]
     assert min(days) < 0 and 0 in days and any(0 < day <= 14 for day in days)
 
@@ -79,7 +83,11 @@ def test_nothing_has_happened_in_the_future(filled: Connection, now: datetime):
     moments = [
         *filled.scalars(select(activities.c.happened_at)),
         *filled.scalars(select(stage_changes.c.changed_at)),
-        *(moment for table in (organizations, contacts, deals) for moment in filled.scalars(select(table.c.created_at))),
+        *(
+            moment
+            for table in (organizations, contacts, deals)
+            for moment in filled.scalars(select(table.c.created_at))
+        ),
     ]
     assert max(moments) <= now
     assert max(filled.scalars(select(deals.c.closed_on).where(deals.c.closed_on.is_not(None)))) <= now.date()
@@ -100,10 +108,12 @@ def test_the_data_follows_the_apps_own_rules(filled: Connection):
     )
     assert set(winners) == {"customer"}
     for stage in {deal.stage for deal in rows}:
-        assert sorted(deal.position for deal in rows if deal.stage == stage) == list(range(sum(d.stage == stage for d in rows)))
+        assert sorted(deal.position for deal in rows if deal.stage == stage) == list(
+            range(sum(d.stage == stage for d in rows))
+        )
 
 
-def everything(engine: Engine) -> dict[str, list]:
+def everything(engine: Engine) -> dict[str, Sequence[Row]]:
     with engine.connect() as connection:
         return {table.name: connection.execute(select(table)).all() for table in metadata.sorted_tables}
 

@@ -1,10 +1,10 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, insert, update
+from sqlalchemy import Connection, delete, update
 
 from backend.crm.schemas import ActivityEdit, Id, NewActivity, TimelineEntry
 from backend.crm.tables import activities
 from backend.crm.timeline import ACTIVITIES, activity_entry
-from backend.db import Db, Now, only
+from backend.db import Db, Now, insert_row, only
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -24,7 +24,7 @@ def save(connection: Connection, id: int, fields: dict) -> None:
 @router.post("", response_model=TimelineEntry, status_code=201)
 def add_activity(activity: NewActivity, db: Db, now: Now):
     values = {"happened_at": now} | activity.model_dump(exclude_unset=True)
-    id = db.execute(insert(activities).values(values)).inserted_primary_key[0]
+    id = insert_row(db, activities, **values)
     save(db, id, {})
     return find(db, id)
 

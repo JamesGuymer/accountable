@@ -28,12 +28,36 @@
   --color-stage-text: var(--stage-text);
 }
 
-[data-stage='new'] { --stage: #06d6a0; --stage-tint: #d2f6eb; --stage-text: #047a5c; }
-[data-stage='qualified'] { --stage: #ffc145; --stage-tint: #ffeeca; --stage-text: #8a5a00; }
-[data-stage='proposal'] { --stage: #f78c6b; --stage-tint: #fde2d9; --stage-text: #b0431e; }
-[data-stage='negotiation'] { --stage: #118ab2; --stage-tint: #d0e8f0; --stage-text: #0c6a89; }
-[data-stage='won'] { --stage: #073b4c; --stage-tint: #cdd8db; --stage-text: #073b4c; }
-[data-stage='lost'] { --stage: #4f6b75; --stage-tint: #dfe6e9; --stage-text: #4f6b75; }
+[data-stage='new'] {
+  --stage: #06d6a0;
+  --stage-tint: #d2f6eb;
+  --stage-text: #047a5c;
+}
+[data-stage='qualified'] {
+  --stage: #ffc145;
+  --stage-tint: #ffeeca;
+  --stage-text: #8a5a00;
+}
+[data-stage='proposal'] {
+  --stage: #f78c6b;
+  --stage-tint: #fde2d9;
+  --stage-text: #b0431e;
+}
+[data-stage='negotiation'] {
+  --stage: #118ab2;
+  --stage-tint: #d0e8f0;
+  --stage-text: #0c6a89;
+}
+[data-stage='won'] {
+  --stage: #073b4c;
+  --stage-tint: #cdd8db;
+  --stage-text: #073b4c;
+}
+[data-stage='lost'] {
+  --stage: #4f6b75;
+  --stage-tint: #dfe6e9;
+  --stage-text: #4f6b75;
+}
 
 @layer base {
   body {
@@ -44,7 +68,9 @@
     line-height: 1.4;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-weight: 600;
     letter-spacing: -0.01em;
     text-wrap: balance;

@@ -15,7 +15,10 @@ vi.mock('./Column', () => ({
 }))
 
 test('a card let go before its last step is drawn still lands under the pointer', () => {
-  const columns = columnsOf([aDeal(), aDeal({ id: 2, stage: 'qualified' }), aDeal({ id: 3, stage: 'won', closed_on: '2026-12-26' })], '2026-12-26')
+  const columns = columnsOf(
+    [aDeal(), aDeal({ id: 2, stage: 'qualified' }), aDeal({ id: 3, stage: 'won', closed_on: '2026-12-26' })],
+    '2026-12-26',
+  )
   const onMove = vi.fn()
   show(<Board columns={columns} onMove={onMove} onAdd={() => {}} />)
   const source = { id: 1, manager: { dragOperation: { position: { current: { x: 0, y: 0 } } } } }

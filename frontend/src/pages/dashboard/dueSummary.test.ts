@@ -4,11 +4,7 @@ import { dueSummary } from './dueSummary'
 const TODAY = '2026-12-26'
 const summary = (overdue: number, today: number, later = 0) =>
   dueSummary(
-    [
-      ...Array(overdue).fill('2026-12-25'),
-      ...Array(today).fill(TODAY),
-      ...Array(later).fill('2026-12-27'),
-    ],
+    [...Array(overdue).fill('2026-12-25'), ...Array(today).fill(TODAY), ...Array(later).fill('2026-12-27')],
     TODAY,
   )
 

@@ -2,20 +2,21 @@ from datetime import datetime, timedelta
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import Connection, insert, select, update
+from sqlalchemy import Connection, select, update
 
-from backend.crm.stages import PROBABILITY, enter_stage, furthest_stage, place, place_on_top
+from backend.crm.stages import PROBABILITY, Stage, enter_stage, furthest_stage, place, place_on_top
 from backend.crm.tables import contacts, deals, stage_changes
+from backend.db import insert_row
 from backend.tests.conftest import NEW_YORK, NOW, TODAY
 
 
-def add_deal(db: Connection, stage: str = "new", position: int = 0, **fields) -> int:
+def add_deal(db: Connection, stage: Stage = "new", position: int = 0, **fields) -> int:
     values = {"name": "Audit", "value": 1000, "probability": 33, "created_at": NOW} | fields
-    return db.execute(insert(deals).values(stage=stage, position=position, **values)).inserted_primary_key[0]
+    return insert_row(db, deals, stage=stage, position=position, **values)
 
 
 def add_contact(db: Connection, status: str = "lead") -> int:
-    return db.execute(insert(contacts).values(name="Dale", status=status, created_at=NOW)).inserted_primary_key[0]
+    return insert_row(db, contacts, name="Dale", status=status, created_at=NOW)
 
 
 def deal(db: Connection, id: int):
@@ -26,7 +27,7 @@ def status(db: Connection, id: int) -> str:
     return db.scalar(select(contacts.c.status).where(contacts.c.id == id))
 
 
-def column(db: Connection, stage: str) -> list[tuple[int, int]]:
+def column(db: Connection, stage: Stage) -> list[tuple[int, int]]:
     rows = db.execute(select(deals.c.id, deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position))
     return [tuple(row) for row in rows]
 
@@ -35,7 +36,7 @@ def column(db: Connection, stage: str) -> list[tuple[int, int]]:
     ("stage", "probability"),
     [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0)],
 )
-def test_each_stage_sets_its_probability(db: Connection, stage: str, probability: int):
+def test_each_stage_sets_its_probability(db: Connection, stage: Stage, probability: int):
     id = add_deal(db)
     enter_stage(db, id, stage, NOW, from_stage="new")
     assert (deal(db, id).stage, deal(db, id).probability) == (stage, probability)
@@ -43,7 +44,7 @@ def test_each_stage_sets_its_probability(db: Connection, stage: str, probability
 
 
 @pytest.mark.parametrize("stage", ["won", "lost"])
-def test_closing_sets_todays_date_and_reopening_clears_it(db: Connection, stage: str):
+def test_closing_sets_todays_date_and_reopening_clears_it(db: Connection, stage: Stage):
     expected = TODAY + timedelta(days=20)
     id = add_deal(db, "proposal", expected_close_on=expected)
     enter_stage(db, id, stage, NOW, from_stage="proposal")
@@ -88,7 +89,7 @@ def test_moving_adds_one_entry_and_adding_adds_none(db: Connection):
     assert (entry.deal_id, entry.from_stage, entry.to_stage, entry.changed_at) == (id, "won", "proposal", NOW)
 
 
-def move(db: Connection, id: int, stage: str, before_id: int | None):
+def move(db: Connection, id: int, stage: Stage, before_id: int | None):
     db.execute(update(deals).where(deals.c.id == id).values(stage=stage))
     place(db, id, stage, before_id)
 
@@ -146,5 +147,5 @@ def test_a_card_in_another_column_is_refused(db: Connection):
         ("qualified", ["negotiation", "qualified"], "negotiation"),
     ],
 )
-def test_the_furthest_open_stage(current: str, visited: list[str], furthest: str):
+def test_the_furthest_open_stage(current: Stage, visited: list[Stage], furthest: Stage):
     assert furthest_stage(current, visited) == furthest

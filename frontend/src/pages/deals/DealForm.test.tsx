@@ -4,7 +4,10 @@ import { aContact, aDeal, anOrganization, choose, serve, show } from '../../test
 import { DealForm } from './DealForm'
 
 const LISTS = {
-  'GET /api/organizations': [anOrganization({ id: 4, name: 'Ashby Theatre' }), anOrganization({ id: 5, name: 'Zenith' })],
+  'GET /api/organizations': [
+    anOrganization({ id: 4, name: 'Ashby Theatre' }),
+    anOrganization({ id: 5, name: 'Zenith' }),
+  ],
   'GET /api/contacts': [aContact({ id: 8, name: 'Imogen Vance', organization_id: 4 })],
 }
 const stage = () => screen.getByRole('combobox', { name: 'Stage' })
@@ -62,7 +65,9 @@ test('the close date is the expected one while open, and the closing one once cl
 
 test('an edit sends only what was changed', async () => {
   const sent = serve(LISTS)
-  const user = show(<DealForm deal={aDeal({ id: 3, stage: 'proposal', probability: 60, contact_id: 8 })} onClose={() => {}} />)
+  const user = show(
+    <DealForm deal={aDeal({ id: 3, stage: 'proposal', probability: 60, contact_id: 8 })} onClose={() => {}} />,
+  )
   await user.type(screen.getByLabelText('Name'), ' and storage')
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(sent).toHaveLength(1))
@@ -157,7 +162,7 @@ test('an organization chosen after the contact stays when the contact changes', 
   expect(organization()).toHaveTextContent('Ashby Theatre')
 })
 
-test("a saved deal keeps its organization when its contact changes", async () => {
+test('a saved deal keeps its organization when its contact changes', async () => {
   serve(TWO_CONTACTS)
   const user = show(<DealForm deal={aDeal({ id: 3, contact_id: 8, organization_id: 4 })} onClose={() => {}} />)
   await choose(user, 'Main contact', 'Theo Blackwood')

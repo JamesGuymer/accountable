@@ -23,7 +23,11 @@ function Pipeline({ deals }: { deals: DealRow[] }) {
   const pending = usePendingMoves()
   const [adding, setAdding] = useState<Stage>()
   const columns = useMemo(
-    () => columnsOf(pending.reduce((moved, one) => applyMove(moved, one, day), deals), day),
+    () =>
+      columnsOf(
+        pending.reduce((moved, one) => applyMove(moved, one, day), deals),
+        day,
+      ),
     [deals, pending, day],
   )
   const open = totals(OPEN_STAGES.flatMap((stage) => columns[stage]))

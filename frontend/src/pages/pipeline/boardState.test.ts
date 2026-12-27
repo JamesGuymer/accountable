@@ -45,7 +45,11 @@ test.each([
   ['lost', 0, TODAY],
 ] as const)('a move to %s sets a probability of %i', (stage, probability, closed_on) => {
   const start = aDeal({ id: 9, stage: stage === 'new' ? 'lost' : 'new', probability: 33, closed_on: '2026-12-01' })
-  expect(applyMove([start], { id: 9, stage, before_id: null }, TODAY)[0]).toMatchObject({ stage, probability, closed_on })
+  expect(applyMove([start], { id: 9, stage, before_id: null }, TODAY)[0]).toMatchObject({
+    stage,
+    probability,
+    closed_on,
+  })
 })
 
 test('a move changes the figures of both columns', () => {

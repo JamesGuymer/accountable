@@ -1,11 +1,11 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend.crm.deals import deal_rows
 from backend.crm.schemas import ContactDetail, ContactEdit, ContactRow, Id, NewContact, TimelineEntry
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.crm.timeline import timeline
-from backend.db import Db, Now, only
+from backend.db import Db, Now, insert_row, only
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -50,7 +50,7 @@ def get_timeline(id: Id, db: Db):
 
 @router.post("", response_model=ContactRow, status_code=201)
 def add_contact(contact: NewContact, db: Db, now: Now):
-    id = db.execute(insert(contacts).values(**contact.model_dump(), created_at=now)).inserted_primary_key[0]
+    id = insert_row(db, contacts, **contact.model_dump(), created_at=now)
     return find(db, id)
 
 

@@ -21,7 +21,9 @@ export function OrganizationForm({ organization: latest, onClose }: Props) {
       title={organization ? 'Edit organization' : 'Add organization'}
       submitLabel={organization ? 'Save' : 'Add organization'}
       save={save}
-      onSubmit={() => save.mutate({ id: organization?.id, fields: changes(organization, fields) }, { onSuccess: onClose })}
+      onSubmit={() =>
+        save.mutate({ id: organization?.id, fields: changes(organization, fields) }, { onSuccess: onClose })
+      }
       onClose={onClose}
     >
       <Field label="Name" value={name} onChange={setName} required />

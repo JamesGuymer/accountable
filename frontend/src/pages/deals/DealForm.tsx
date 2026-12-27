@@ -18,23 +18,33 @@ type Props = {
 
 const LARGEST = 1_000_000_000
 
+const NEW = {
+  name: '',
+  value: '',
+  stage: 'new' as Stage,
+  organization_id: null,
+  contact_id: null,
+  expected_close_on: null,
+  closed_on: null,
+}
+
 export function DealForm({ deal: latest, start, onClose }: Props) {
   // The page behind may load the record again, so the form keeps the one it was opened with.
   const [deal] = useState(latest)
   const save = useSave('deals', IN_DIALOG)
   const organizations = useOrganizations().data ?? []
   const contacts = useContacts().data ?? []
-  const first = deal ?? { stage: 'new' as Stage, organization_id: null, contact_id: null, ...start }
-  const [name, setName] = useState(deal?.name ?? '')
-  const [value, setValue] = useState(String(deal?.value ?? ''))
+  const first = deal ?? { ...NEW, ...start }
+  const [name, setName] = useState(first.name)
+  const [value, setValue] = useState(String(first.value))
   const [stage, setStage] = useState(first.stage)
   const [probability, setProbability] = useState(String(deal?.probability ?? PROBABILITY[first.stage]))
   const [contact, setContact] = useState(first.contact_id)
   const [organization, setOrganization] = useState(first.organization_id)
   // An organization that came from the contact follows a change of contact. One that was chosen doesn't.
   const [isFilledIn, setIsFilledIn] = useState(Boolean(start?.contact_id))
-  const [expected, setExpected] = useState(deal?.expected_close_on ?? '')
-  const [closed, setClosed] = useState(deal?.closed_on ?? today())
+  const [expected, setExpected] = useState(first.expected_close_on ?? '')
+  const [closed, setClosed] = useState(first.closed_on ?? today())
 
   /** Going back to the deal's own stage brings back its probability and closing date. */
   const chooseStage = (next: Stage) => {
@@ -70,12 +80,23 @@ export function DealForm({ deal: latest, start, onClose }: Props) {
       title={deal ? 'Edit deal' : 'Add deal'}
       submitLabel={deal ? 'Save' : 'Add deal'}
       save={save}
-      onSubmit={() => save.mutate({ id: deal?.id, fields: { ...changes(deal, fields), ...withStage } }, { onSuccess: onClose })}
+      onSubmit={() =>
+        save.mutate({ id: deal?.id, fields: { ...changes(deal, fields), ...withStage } }, { onSuccess: onClose })
+      }
       onClose={onClose}
     >
       <Field label="Name" value={name} onChange={setName} required />
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Value (US dollars)" type="number" min={0} max={LARGEST} step={1} value={value} onChange={setValue} required />
+        <Field
+          label="Value (US dollars)"
+          type="number"
+          min={0}
+          max={LARGEST}
+          step={1}
+          value={value}
+          onChange={setValue}
+          required
+        />
         <SelectField
           label="Stage"
           value={stage}
@@ -99,7 +120,13 @@ export function DealForm({ deal: latest, start, onClose }: Props) {
           <Field label="Closing date" type="date" max={today()} value={closed} onChange={setClosed} required />
         )}
       </div>
-      <RecordSelectField label="Main contact" none="No contact" records={contacts} value={contact} onChange={chooseContact} />
+      <RecordSelectField
+        label="Main contact"
+        none="No contact"
+        records={contacts}
+        value={contact}
+        onChange={chooseContact}
+      />
       <RecordSelectField
         label="Organization"
         none="No organization"
