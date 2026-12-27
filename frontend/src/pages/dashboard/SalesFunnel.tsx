@@ -27,7 +27,7 @@ export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
           </Link>
         </EmptyState>
       ) : (
-        <figure aria-label="Sales funnel" className="mt-4">
+        <figure aria-label="Sales funnel" className="mt-4" style={{ marginBottom: -GAP }}>
           <FunnelChart
             responsive
             style={{ width: '100%', height: steps.length * (BAND + GAP) }}
@@ -60,7 +60,7 @@ function Band({ step: { stage, value, moved_on, place }, top, values, left, widt
   const half = halfWidths(values, width)
   const center = left + width / 2
   const widest = Math.max(half[place], half[place + 1] ?? 0)
-  const inside = labelFits(half, place)
+  const inside = labelFits(half, place, label(stage), compactMoney(value))
   const text = {
     x: inside ? center : center + widest + 10,
     textAnchor: inside ? ('middle' as const) : ('start' as const),

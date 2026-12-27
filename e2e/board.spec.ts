@@ -99,6 +99,15 @@ test('the page scrolls while dragging to a column whose end is below the window'
   expect((await cardNames(page, 'New')).at(-1)).toBe(first)
 })
 
+test('pointing at the block on a card shows its value and probability', async ({ page }) => {
+  const tip = card(page, SOLAR).getByText('$74,000 at 75%')
+  await expect(card(page, SOLAR)).toBeVisible()
+  await expect(tip).toBeHidden()
+  const { height } = (await card(page, SOLAR).boundingBox())!
+  await card(page, SOLAR).hover({ position: { x: 20, y: height - 8 } })
+  await expect(tip).toBeVisible()
+})
+
 test('every figure changes before the save has finished', async ({ page }) => {
   let finish = () => {}
   const waiting = new Promise<void>((resolve) => (finish = resolve))
@@ -108,11 +117,11 @@ test('every figure changes before the save has finished', async ({ page }) => {
   })
   await expect(figure(page, 'Open pipeline')).toHaveText('$865,300')
   await expect(figure(page, 'Expected revenue')).toHaveText('$349,660')
-  await expect(card(page, SOLAR).getByTitle('$74,000 at 75%')).toBeVisible()
+  await expect(card(page, SOLAR)).toContainText('$74,000 at 75%')
 
   await drag(page, card(page, SOLAR), cards(page, 'New').first(), { x: 0.5, y: 0.2 })
   // Solar canopy, $74,000, goes from 75% to New's 10%.
-  await expect(card(page, SOLAR).getByTitle('$74,000 at 10%')).toBeVisible()
+  await expect(card(page, SOLAR)).toContainText('$74,000 at 10%')
   await expect(figure(page, 'Open pipeline')).toHaveText('$865,300')
   await expect(figure(page, 'Expected revenue')).toHaveText('$301,560')
   await expect(column(page, 'New')).toContainText('$276,700')

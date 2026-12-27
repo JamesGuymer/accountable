@@ -39,14 +39,14 @@ function Entry({ entry }: { entry: TimelineEntry }) {
   return (
     <li className="wrap-anywhere">
       <p className="line-clamp-4 font-medium">{entryText(entry)}</p>
-      <p className="text-[13px] text-muted">
-        <OwnerLink {...entry} />
-      </p>
-      <p className="flex items-center gap-1.5 text-[12.5px] text-muted">
-        <Icon size={13} aria-hidden />
-        <span>
-          {entry.type ? label(entry.type) : 'Stage change'}, <span className="num">{shortTime(entry.moment)}</span>
+      <p className="text-muted">
+        <span className="text-[13px]">
+          <OwnerLink {...entry} />
         </span>
+      </p>
+      <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-muted">
+        <Icon size={13} aria-hidden />
+        {entry.type ? label(entry.type) : 'Stage change'}, <span className="num">{shortTime(entry.moment)}</span>
       </p>
     </li>
   )

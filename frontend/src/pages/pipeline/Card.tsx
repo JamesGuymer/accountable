@@ -30,7 +30,7 @@ export function Card({ deal, index, largest }: Props) {
       ref={ref}
       role="group"
       aria-label={deal.organization_name ? `${deal.name}, ${deal.organization_name}` : deal.name}
-      className={`cursor-grab overflow-hidden rounded-[9px] bg-white ${isDragging ? 'shadow-lg shadow-ink/20' : ''}`}
+      className={`cursor-grab rounded-[9px] bg-white ${isDragging ? 'shadow-lg shadow-ink/20' : ''}`}
     >
       <div className="px-[11px] pt-3">
         <h3 className="text-[14.5px] leading-tight wrap-anywhere">
@@ -42,9 +42,9 @@ export function Card({ deal, index, largest }: Props) {
         <div className="mt-2 mb-[9px] flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] whitespace-nowrap">
           <span className="num text-[15.5px] font-bold tracking-[-0.05em]">{money(deal.value)}</span>
           {closes && (
-            <span className="ml-auto flex items-center gap-[5px]">
-              {isLate(deal) && <LateBadge />}
-              <span className="num font-medium">{shortDate(closes)}</span>
+            <span className="ml-auto">
+              {isLate(deal) && <LateBadge className="mr-[5px]" />}
+              <span className="num font-medium tracking-[-0.05em]">{shortDate(closes)}</span>
             </span>
           )}
         </div>
@@ -57,14 +57,18 @@ export function Card({ deal, index, largest }: Props) {
 /** As wide as the deal's value and as full as its probability of close. */
 function ValueBlock({ deal, largest }: { deal: DealRow; largest: number }) {
   return (
-    <div className="h-6">
-      <div
-        title={`${money(deal.value)} at ${deal.probability}%`}
-        className="flex h-full flex-col justify-end overflow-hidden rounded-tr-[3px] bg-stage-tint"
-        style={{ width: `${(deal.value / largest) * 100}%` }}
-      >
-        <div className="bg-stage" style={{ height: `${deal.probability}%` }} />
+    <div className="group relative">
+      <div className="h-6 overflow-hidden rounded-b-[9px]">
+        <div
+          className="flex h-full flex-col justify-end overflow-hidden rounded-tr-[3px] bg-stage-tint"
+          style={{ width: `${(deal.value / largest) * 100}%` }}
+        >
+          <div className="bg-stage" style={{ height: `${deal.probability}%` }} />
+        </div>
       </div>
+      <p className="tip absolute top-full left-1.5 z-10 mt-1 hidden group-hover:block">
+        {money(deal.value)} at {deal.probability}%
+      </p>
     </div>
   )
 }

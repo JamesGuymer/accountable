@@ -18,8 +18,8 @@ export function Column({ stage, deals, figures, largest, onAdd }: Props) {
     collisionPriority: CollisionPriority.Low,
   })
   return (
-    <section ref={ref} aria-label={label(stage)} data-stage={stage} className="overflow-hidden rounded-[14px] bg-stage-tint">
-      <div className={`bg-stage px-3.5 pt-3.5 pb-3 ${ON_DARK.includes(stage) ? 'text-white' : ''}`}>
+    <section ref={ref} aria-label={label(stage)} data-stage={stage} className="rounded-[14px] bg-stage-tint">
+      <div className={`rounded-t-[14px] bg-stage px-3.5 pt-3.5 pb-3 ${ON_DARK.includes(stage) ? 'text-white' : ''}`}>
         <h2 className="text-[19px] font-bold">{label(stage)}</h2>
         <p className="num text-[25px] leading-[1.15] font-bold tracking-[-0.07em] wrap-anywhere">{money(figures.value)}</p>
       </div>

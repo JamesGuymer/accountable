@@ -2,14 +2,17 @@
 type Funnel = { center: number; top: number; height: number; half: number[] }
 
 const CORNER = 12
-const LABEL_WIDTH = 110
 
 /** The first stage fills the width, and the others are in proportion to it. */
 export const halfWidths = (values: number[], width: number) =>
   values.map((value) => ((value / Math.max(1, values[0])) * width) / 2)
 
+/** About how wide a label is, with some room at its sides. The value's letters are wider than the name's. */
+const labelWidth = (name: string, value: string) => Math.max(name.length * 8.5, value.length * 10.5) + 16
+
 /** Whether a band is wide enough, halfway down, to hold its name and value. */
-export const labelFits = (half: number[], i: number) => half[i] + (half[i + 1] ?? half[i]) >= LABEL_WIDTH
+export const labelFits = (half: number[], i: number, name: string, value: string) =>
+  half[i] + (half[i + 1] ?? half[i]) >= labelWidth(name, value)
 
 /**
  * The outline of one band. It is as wide as its own value at the top and as the next value at the bottom, and one

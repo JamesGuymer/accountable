@@ -2,8 +2,12 @@ import type { Stage, Status } from '../api/types'
 import { label } from '../lib/stages'
 
 /** Marks an open deal whose expected close date has passed. */
-export const LateBadge = () => (
-  <span className="rounded-md bg-alert-tint px-1.5 py-1 font-sans text-xs leading-none font-semibold tracking-normal text-alert-text">Late</span>
+export const LateBadge = ({ className = '' }: { className?: string }) => (
+  <span
+    className={`rounded-md bg-alert-tint px-1.5 py-1 font-sans text-xs leading-none font-semibold tracking-normal text-alert-text ${className}`}
+  >
+    Late
+  </span>
 )
 
 const Tinted = ({ colors, text }: { colors: Stage; text: string }) => (

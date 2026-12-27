@@ -7,7 +7,7 @@ export function Panel({ title, action, compact = false, children }: Props) {
   const id = useId()
   return (
     <section aria-labelledby={id} className="panel">
-      <div className={`flex items-center justify-between gap-4 ${compact ? '' : 'min-h-9'}`}>
+      <div className={`flex justify-between gap-4 ${compact ? 'items-baseline' : 'min-h-9 items-center'}`}>
         <h2 id={id} className="text-base">
           {title}
         </h2>

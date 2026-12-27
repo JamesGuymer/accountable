@@ -17,6 +17,8 @@
   --font-sans: 'Instrument Sans Variable', sans-serif;
   --font-serif: 'Instrument Serif', serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
+  --text-xs--line-height: 1.4;
+  --text-base--line-height: 1.4;
 }
 
 /* A stage's colors, for anything inside an element with data-stage. */

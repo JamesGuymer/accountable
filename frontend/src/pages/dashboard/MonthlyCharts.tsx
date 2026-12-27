@@ -93,12 +93,13 @@ type ChartProps = {
 function Chart({ title, name, months, height, lines, format, tip, showMonths = false, children }: ChartProps) {
   return (
     <figure aria-label={name} className="mt-2.5">
-      <figcaption className="text-[13px] font-medium text-muted">{title}</figcaption>
+      <figcaption className="text-[13px] font-medium tracking-[-0.01em] text-muted">{title}</figcaption>
       <ComposedChart
         responsive
         data={months}
         style={{ width: '100%', height }}
         margin={{ top: 26, right: 0, bottom: showMonths ? 0 : 8, left: 0 }}
+        barCategoryGap="20%"
       >
         <CartesianGrid vertical={false} stroke="var(--color-line)" />
         <XAxis
@@ -107,6 +108,7 @@ function Chart({ title, name, months, height, lines, format, tip, showMonths = f
           interval={0}
           height={showMonths ? 26 : 0}
           tick={showMonths && TICK}
+          tickMargin={7.5}
           tickFormatter={shortMonth}
           axisLine={false}
           tickLine={false}

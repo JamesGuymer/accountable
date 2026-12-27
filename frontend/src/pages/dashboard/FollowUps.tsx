@@ -36,9 +36,11 @@ function Item({ followUp, today }: { followUp: FollowUp; today: string }) {
       <DayBlock day={day} number={overdue ? 'text-alert-text' : ''} month={isToday ? '' : 'text-muted'} />
       <div className="wrap-anywhere">
         <p className="line-clamp-4 text-[15px] leading-[1.3] font-medium">{description}</p>
-        <p className={`text-[13px] ${isToday ? '' : 'text-muted'}`}>
-          <OwnerLink {...followUp} />
-          {organization_name && `, ${organization_name}`}
+        <p className={isToday ? '' : 'text-muted'}>
+          <span className="text-[13px]">
+            <OwnerLink {...followUp} />
+            {organization_name && `, ${organization_name}`}
+          </span>
         </p>
         {day <= today && (
           <p className={`text-[13px] font-semibold ${overdue ? 'text-alert-text' : ''}`}>{dueLabel(day, today)}</p>

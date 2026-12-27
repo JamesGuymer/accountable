@@ -36,9 +36,19 @@ test.each([
   for (const i of values.keys()) expect(band(values, i)).not.toMatch(/NaN|Infinity/)
 })
 
-test('a label goes inside a wide band and beside a narrow one', () => {
-  const half = halfWidths([100, 60, 50, 20], 200)
-  expect([0, 1, 2, 3].map((i) => labelFits(half, i))).toEqual([true, true, false, false])
+test('a label goes inside a band that is wide enough for it, and beside a narrower one', () => {
+  const half = halfWidths([100, 60, 50, 35, 10], 288)
+  const fits = (i: number, name: string, value: string) => labelFits(half, i, name, value)
+  expect(fits(0, 'New', '$2.26M')).toBe(true)
+  // 122 pixels wide halfway down
+  expect(fits(2, 'Negotiation', '$1.18M')).toBe(true)
+  // 65 pixels and 29 pixels
+  expect(fits(3, 'Negotiation', '$790k')).toBe(false)
+  expect(fits(4, 'Won', '$90k')).toBe(false)
+  // 101 pixels wide, as in the mockup in a window 1280 pixels wide
+  const spout = halfWidths([100, 35], 288)
+  expect(labelFits(spout, 1, 'Won', '$790k')).toBe(true)
+  expect(labelFits(spout, 1, 'Negotiation', '$790k')).toBe(false)
 })
 
 test('a steep drop narrows steadily, without crossing over or bulging out', () => {
