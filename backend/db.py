@@ -1,0 +1,64 @@
+"""The database connection, shared by every part of the business."""
+
+import os
+import sqlite3
+from collections.abc import Iterator, Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import Depends, HTTPException, Request
+from sqlalchemy import URL, Connection, DateTime, Engine, MetaData, TypeDecorator, create_engine, event
+
+metadata = MetaData()
+
+
+class Moment(TypeDecorator):
+    """A moment in time. It is stored in UTC and comes back with its zone."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect) -> datetime | None:
+        return value and value.astimezone(UTC).replace(tzinfo=None)
+
+    def process_result_value(self, value: datetime | None, dialect) -> datetime | None:
+        return value and value.replace(tzinfo=UTC)
+
+
+def database_path() -> Path:
+    default = Path(__file__).parent / "data" / "accountable.db"
+    return Path(os.environ.get("ACCOUNTABLE_DB", default))
+
+
+def open_engine(path: Path) -> Engine:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(URL.create("sqlite", database=str(path)), connect_args={"autocommit": False})
+
+    @event.listens_for(engine, "connect")
+    def enforce_links(connection: sqlite3.Connection, _record) -> None:
+        connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)
+
+    return engine
+
+
+def open_transaction(request: Request) -> Iterator[Connection]:
+    with request.app.state.engine.begin() as connection:
+        yield connection
+
+
+def current_time() -> datetime:
+    """Now in local time, with its zone. "Today" is always its date."""
+    return datetime.now().astimezone()
+
+
+# With the function scope, the transaction is committed before the response is sent.
+Db = Annotated[Connection, Depends(open_transaction, scope="function")]
+Now = Annotated[datetime, Depends(current_time)]
+
+
+def only[Row](rows: Sequence[Row], kind: str) -> Row:
+    """The one row that was found, or a 404."""
+    if not rows:
+        raise HTTPException(404, f"This {kind} no longer exists.")
+    return rows[0]

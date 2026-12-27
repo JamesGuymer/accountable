@@ -1,0 +1,43 @@
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { join } from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
+import kill from 'tree-kill'
+
+export const root = join(import.meta.dirname, '..')
+
+/** Runs of different tests can go side by side when each has its own E2E_COPY, such as 1 and 2. */
+export const copy = Number(process.env.E2E_COPY ?? 0)
+
+/** The copy of the app under test runs beside the real one, on its own ports and database. */
+export const testEnv = {
+  ACCOUNTABLE_DB: join(root, `backend/data/e2e-${copy}.db`),
+  UVICORN_PORT: String(8100 + copy),
+  ACCOUNTABLE_WEB_PORT: String(5273 + copy),
+}
+
+const npm = (script: string, env: typeof testEnv) =>
+  [`npm`, ['run', script], { cwd: root, env: { ...process.env, ...env }, stdio: 'ignore' }] as const
+
+/** Puts the sample data back, as `npm run seed` does. */
+export const resetData = (env = testEnv) => execFileSync(...npm('seed', env))
+
+/** Starts another copy of the app, as `npm run dev` does, and waits until it answers. */
+export async function startApp(env: typeof testEnv) {
+  const app = spawn(...npm('dev', env))
+  const url = `http://localhost:${env.ACCOUNTABLE_WEB_PORT}/api/dashboard`
+  while (app.exitCode === null && !(await fetch(url).catch(() => null))?.ok) await wait(200)
+  if (app.exitCode !== null) throw new Error(`The app stopped with code ${app.exitCode}`)
+  return app
+}
+
+/**
+ * Stops every process of a copy at once. A gentler signal reaches uvicorn's reloader several times, from uv and
+ * concurrently as well, and can leave it stuck.
+ */
+export async function stopApp(app: ChildProcess) {
+  if (app.exitCode !== null || app.signalCode !== null) return
+  const stopped = once(app, 'exit')
+  kill(app.pid!, 'SIGKILL')
+  await stopped
+}

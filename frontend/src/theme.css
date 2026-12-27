@@ -1,0 +1,163 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource/instrument-serif';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* The brand's colors and fonts. */
+@theme {
+  --color-page: #f0f4f5;
+  --color-ink: #073b4c;
+  --color-muted: #4f6b75;
+  --color-line: #dfe6e9;
+  --color-green: #06d6a0;
+  --color-cerulean: #118ab2;
+  --color-alert: #ef476f;
+  --color-alert-text: #c01f4a;
+  --color-alert-tint: #fde4ea;
+  --font-sans: 'Instrument Sans Variable', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+}
+
+/* A stage's colors, for anything inside an element with data-stage. */
+@theme inline {
+  --color-stage: var(--stage);
+  --color-stage-tint: var(--stage-tint);
+  --color-stage-text: var(--stage-text);
+}
+
+[data-stage='new'] { --stage: #06d6a0; --stage-tint: #d2f6eb; --stage-text: #047a5c; }
+[data-stage='qualified'] { --stage: #ffc145; --stage-tint: #ffeeca; --stage-text: #8a5a00; }
+[data-stage='proposal'] { --stage: #f78c6b; --stage-tint: #fde2d9; --stage-text: #b0431e; }
+[data-stage='negotiation'] { --stage: #118ab2; --stage-tint: #d0e8f0; --stage-text: #0c6a89; }
+[data-stage='won'] { --stage: #073b4c; --stage-tint: #cdd8db; --stage-text: #073b4c; }
+[data-stage='lost'] { --stage: #4f6b75; --stage-tint: #dfe6e9; --stage-text: #4f6b75; }
+
+@layer base {
+  body {
+    min-width: 1240px;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  h1, h2, h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+}
+
+/* Money, dates, percentages and counts. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: -0.03em;
+}
+
+@utility panel {
+  border-radius: 14px;
+  background: white;
+  padding: 20px 22px;
+}
+
+@utility page-title {
+  font-size: 32px;
+  letter-spacing: -0.03em;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+@utility btn-main {
+  @apply btn bg-green text-ink hover:not-disabled:bg-[#05c290];
+}
+
+@utility btn-quiet {
+  @apply btn bg-page text-ink hover:not-disabled:bg-line;
+}
+
+@utility btn-delete {
+  @apply btn bg-alert font-bold text-white hover:not-disabled:bg-alert-text;
+}
+
+@utility btn-icon {
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--color-muted);
+
+  &:hover {
+    background: white;
+    color: var(--color-ink);
+  }
+}
+
+@utility dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 20;
+  max-height: 92vh;
+  overflow-y: auto;
+  translate: -50% -50%;
+  border-radius: 16px;
+  background: white;
+  padding: 26px 28px;
+}
+
+@utility field-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@utility field {
+  width: 100%;
+  border-radius: 10px;
+  background: var(--color-page);
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 400;
+
+  &:disabled {
+    color: var(--color-muted);
+  }
+}
+
+/* What a chart shows about the part under the pointer. */
+@utility tip {
+  width: max-content;
+  max-width: 280px;
+  border-radius: 8px;
+  background: var(--color-ink);
+  padding: 8px 11px;
+  color: white;
+  font-size: 13px;
+  pointer-events: none;
+}

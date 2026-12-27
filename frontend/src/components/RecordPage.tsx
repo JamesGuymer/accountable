@@ -1,0 +1,50 @@
+import { Pencil, Trash2 } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Panel } from './Panel'
+
+type Props = {
+  name: string
+  badge?: ReactNode
+  details: Record<string, ReactNode>
+  onEdit: () => void
+  onDelete: () => void
+  /** More panels under the details. */
+  aside?: ReactNode
+  children: ReactNode
+}
+
+/** A record's page: its name, Edit and Delete, its details on the left and the rest beside them. */
+export const RecordPage = ({ name, badge, details, onEdit, onDelete, aside, children }: Props) => (
+  <>
+    <div className="mb-[22px] flex items-center gap-3">
+      <h1 className="page-title wrap-anywhere">{name}</h1>
+      {badge}
+      <button type="button" onClick={onEdit} className="btn ml-auto bg-white hover:bg-line">
+        <Pencil size={15} aria-hidden />
+        Edit
+      </button>
+      <button type="button" onClick={onDelete} className="btn bg-white hover:bg-line hover:text-alert-text">
+        <Trash2 size={15} aria-hidden />
+        Delete
+      </button>
+    </div>
+    <div className="grid grid-cols-[380px_minmax(0,1fr)] items-start gap-4">
+      <div className="grid gap-4">
+        <Panel title="Details">
+          <dl className="mt-1 grid gap-3">
+            {Object.entries(details).map(([term, value]) => (
+              <div key={term}>
+                <dt className="text-[13px] text-muted">{term}</dt>
+                <dd className="font-medium wrap-anywhere whitespace-pre-line">
+                  {value ?? <span className="font-normal text-muted">Not set</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+        {aside}
+      </div>
+      <div className="grid gap-4">{children}</div>
+    </div>
+  </>
+)

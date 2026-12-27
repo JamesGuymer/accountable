@@ -1,0 +1,107 @@
+import time
+from datetime import UTC, date, timedelta
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import Connection, Engine, delete, event, func, insert, inspect, select
+
+from backend import seed
+from backend.app import create_app
+from backend.crm.tables import activities, contacts, deals, organizations
+from backend.db import Db, current_time, database_path, open_engine
+from backend.tests.conftest import NOW
+
+
+def count(engine: Engine) -> int:
+    with engine.connect() as connection:
+        return connection.scalar(select(func.count()).select_from(organizations))
+
+
+def test_a_new_database_gets_the_sample_data(path: Path):
+    assert count(create_app().state.engine) > 0
+
+
+def test_an_emptied_database_is_not_refilled(path: Path):
+    with create_app().state.engine.begin() as connection:
+        connection.execute(delete(organizations))
+    assert count(create_app().state.engine) == 0
+
+
+def test_a_setup_that_fails_partway_leaves_nothing_behind(path: Path, monkeypatch: pytest.MonkeyPatch):
+    def fill_and_fail(connection, now):
+        connection.execute(insert(organizations).values(name="Half done", created_at=now))
+        raise RuntimeError("stopped")
+
+    engine = open_engine(path)
+    monkeypatch.setattr(seed, "fill", fill_and_fail)
+    with pytest.raises(RuntimeError):
+        seed.prepare(engine, NOW)
+    assert inspect(engine).get_table_names() == []
+
+
+def test_changes_are_there_after_the_app_is_created_again(path: Path):
+    with create_app().state.engine.begin() as connection:
+        connection.execute(insert(organizations).values(name="Northwind Foods", created_at=NOW))
+    with create_app().state.engine.connect() as connection:
+        names = connection.scalars(select(organizations.c.name)).all()
+    assert "Northwind Foods" in names
+
+
+def with_save_route(app: FastAPI) -> FastAPI:
+    @app.post("/api/save")
+    def save(db: Db) -> str:
+        db.execute(insert(organizations).values(name="Northwind Foods", created_at=NOW))
+        return "saved"
+
+    return app
+
+
+def test_a_save_is_stored_before_it_is_reported(engine: Engine):
+    app = with_save_route(create_app())
+    assert TestClient(app).post("/api/save").json() == "saved"
+    assert count(engine) == 1
+
+
+def test_a_failed_commit_returns_an_error(engine: Engine):
+    app = with_save_route(create_app())
+
+    @event.listens_for(app.state.engine, "commit")
+    def fail(connection: Connection):
+        raise RuntimeError("the disk is full")
+
+    assert TestClient(app, raise_server_exceptions=False).post("/api/save").status_code == 500
+
+
+def test_the_database_file_is_in_the_data_folder_unless_told_otherwise(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("ACCOUNTABLE_DB", raising=False)
+    assert database_path() == Path(__file__).parents[1] / "data" / "accountable.db"
+    monkeypatch.setenv("ACCOUNTABLE_DB", "/elsewhere/test.db")
+    assert database_path() == Path("/elsewhere/test.db")
+
+
+def test_an_amount_date_and_time_come_back_as_they_went_in(db: Connection):
+    deal = {"name": "Audit", "stage": "new", "value": 48_000, "probability": 10, "position": 0}
+    db.execute(insert(deals).values(**deal, expected_close_on=date(2027, 1, 12), created_at=NOW))
+    row = db.execute(select(deals)).one()
+    assert (row.value, row.expected_close_on, row.created_at) == (48_000, date(2027, 1, 12), NOW)
+    assert row.created_at.tzinfo is UTC
+    assert str(row.created_at) == "2026-12-26 19:30:00+00:00"
+
+
+def test_an_activity_belongs_to_exactly_one_contact_or_deal(db: Connection):
+    db.execute(insert(contacts).values(id=1, name="Dale", status="lead", created_at=NOW))
+    db.execute(insert(deals).values(id=1, name="Audit", stage="new", value=0, probability=10, position=0, created_at=NOW))
+    note = {"type": "note", "description": "Called", "happened_at": NOW, "done": False}
+    for links in [{}, {"contact_id": 1, "deal_id": 1}]:
+        with pytest.raises(Exception, match="CHECK constraint"), db.begin_nested():
+            db.execute(insert(activities).values(**note, **links))
+
+
+def test_now_is_in_the_time_zone_of_this_computer(monkeypatch: pytest.MonkeyPatch):
+    with monkeypatch.context() as patch:
+        patch.setenv("TZ", "Asia/Tokyo")
+        time.tzset()
+        assert current_time().utcoffset() == timedelta(hours=9)
+    time.tzset()
