@@ -55,8 +55,10 @@ export function Board({ columns, onMove, onAdd }: Props) {
       }}
       onDragEnd={(event) => {
         const id = Number(event.operation.source?.id)
+        // The deal may have been deleted in another window during the drag.
+        if (event.canceled || !deals.has(id)) return setDragged(null)
         const [from, to] = [place(saved, id), place(newest.current, id)]
-        if (event.canceled || (from.stage === to.stage && from.before_id === to.before_id)) return setDragged(null)
+        if (from.stage === to.stage && from.before_id === to.before_id) return setDragged(null)
         setDragged({ order: newest.current, droppedOn: columns })
         onMove({ id, ...to })
       }}

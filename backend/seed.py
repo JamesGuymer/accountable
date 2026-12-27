@@ -351,7 +351,7 @@ def fill(connection: Connection, now: datetime) -> None:
 
 def prepare(engine: Engine, now: datetime) -> None:
     """Creates and fills the tables of a new database. One that has its tables is left alone."""
-    with engine.begin() as connection:
+    with engine.execution_options(saving=True).begin() as connection:
         if not inspect(connection).get_table_names():
             metadata.create_all(connection)
             fill(connection, now)
@@ -359,7 +359,7 @@ def prepare(engine: Engine, now: datetime) -> None:
 
 def reset(engine: Engine, now: datetime) -> None:
     """Replaces all the data with the sample data."""
-    with engine.begin() as connection:
+    with engine.execution_options(saving=True).begin() as connection:
         metadata.drop_all(connection)
         metadata.create_all(connection)
         fill(connection, now)

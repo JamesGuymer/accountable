@@ -3,10 +3,13 @@ import { IN_DIALOG, useSave } from '../../api/mutations'
 import type { OrganizationRow } from '../../api/types'
 import { Field, orNull, TextArea } from '../../components/Field'
 import { FormDialog } from '../../components/FormDialog'
+import { changes } from '../../lib/changes'
 
 type Props = { organization?: OrganizationRow; onClose: () => void }
 
-export function OrganizationForm({ organization, onClose }: Props) {
+export function OrganizationForm({ organization: latest, onClose }: Props) {
+  // The page behind may load the record again, so the form keeps the one it was opened with.
+  const [organization] = useState(latest)
   const save = useSave('organizations', IN_DIALOG)
   const [name, setName] = useState(organization?.name ?? '')
   const [website, setWebsite] = useState(organization?.website ?? '')
@@ -18,7 +21,7 @@ export function OrganizationForm({ organization, onClose }: Props) {
       title={organization ? 'Edit organization' : 'Add organization'}
       submitLabel={organization ? 'Save' : 'Add organization'}
       save={save}
-      onSubmit={() => save.mutate({ id: organization?.id, fields }, { onSuccess: onClose })}
+      onSubmit={() => save.mutate({ id: organization?.id, fields: changes(organization, fields) }, { onSuccess: onClose })}
       onClose={onClose}
     >
       <Field label="Name" value={name} onChange={setName} required />

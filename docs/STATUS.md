@@ -14,6 +14,8 @@ The MVP in `docs/spec.md` is built, following `docs/plan.md`. Its owner still ha
 
 ## Review findings
 
+### First review
+
 From the review of `mvp` against `main` with `docs/REVIEW.md`, on December 27, 2026. All are fixed. The Windows fix hasn't been tried on Windows.
 
 Important:
@@ -29,6 +31,33 @@ Nits:
 - [x] Two saves at the same moment could fail with "database is locked"
 - [x] The dialog for deleting a deal didn't count its stage changes, and mentioned them when there were none (`DEL-1`)
 - [x] The API answered requests addressed to any host name
+
+### Second review
+
+From another review of `mvp` against `main` with `docs/REVIEW.md`, on December 27, 2026. All are fixed.
+
+Important:
+
+- [x] Saving an edit from an out-of-date form undid changes made elsewhere, such as reopening a deal that had been won in another window, because the forms sent every field
+
+Nits:
+
+- [x] After midnight, the dashboard showed the new date but kept the old day's figures, so on the 1st "this month" was still last month (`DASH-1`)
+- [x] In the deal form, changing a contact picked by mistake kept the first one's organization (`EDIT-6`)
+- [x] The API answered 500 for an id too large for the database, or an activity's time with no date in UTC, and the app said the server wasn't answering (`API-5`)
+- [x] `docs/plan.md` named `board.ts`, which is `boardState.ts`, and gave a fixed width of 110 pixels for the funnel's labels, which depends on the label
+
+### Third review
+
+From a third review of `mvp` against `main` with `docs/REVIEW.md`, on December 27, 2026. All are fixed.
+
+Important: none.
+
+Nits:
+
+- [x] `npm run seed` could fail with "database is locked" when the app was saving at the same moment, because the reset didn't wait its turn. Filling a new database had the same fault (`RUN-3`)
+- [x] A deal deleted in another window while its card was being dragged caused an error when it was dropped, and the board stopped following the saved deals (`PIPE-2`)
+- [x] The file lists in `docs/plan.md` left out some of the files
 
 ## Set up once, online
 

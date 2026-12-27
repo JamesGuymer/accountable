@@ -1,6 +1,6 @@
 """What the API accepts and returns."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, BeforeValidator, Field, StringConstraints, model_validator
@@ -14,6 +14,12 @@ RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 OptionalText = Annotated[str | None, BeforeValidator(lambda text: text.strip() or None if isinstance(text, str) else text)]
 Dollars = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 Percentage = Annotated[int, Field(strict=True, ge=0, le=100)]
+
+# What SQLite can hold as a whole number.
+Id = Annotated[int, Field(ge=-(2**63), le=2**63 - 1)]
+
+# A day short of the first and last dates there are, so that every time has a date in UTC.
+HappenedAt = Annotated[AwareDatetime, Field(ge=datetime(1, 1, 2, tzinfo=UTC), le=datetime(9999, 12, 30, tzinfo=UTC))]
 
 
 # An edit changes only the fields it's sent, so the defaults of the Edit shapes are never saved.
@@ -36,7 +42,7 @@ class ContactEdit(BaseModel):
     phone: OptionalText = None
     job_title: OptionalText = None
     status: Status = "lead"
-    organization_id: int | None = None
+    organization_id: Id | None = None
 
 
 class NewContact(ContactEdit):
@@ -45,8 +51,8 @@ class NewContact(ContactEdit):
 
 class DealEdit(BaseModel):
     name: RequiredText = ""
-    organization_id: int | None = None
-    contact_id: int | None = None
+    organization_id: Id | None = None
+    contact_id: Id | None = None
     stage: Stage = "new"
     value: Dollars = 0
     probability: Percentage = 0
@@ -71,7 +77,7 @@ class Move(BaseModel):
 class ActivityEdit(BaseModel):
     type: ActivityType = "note"
     description: RequiredText = ""
-    happened_at: AwareDatetime = None
+    happened_at: HappenedAt = None
     follow_up_on: date | None = None
     done: bool = False
 
@@ -81,8 +87,8 @@ class NewActivity(ActivityEdit):
 
     type: ActivityType
     description: RequiredText
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: Id | None = None
+    deal_id: Id | None = None
 
     @model_validator(mode="after")
     def belongs_to_one(self) -> Self:

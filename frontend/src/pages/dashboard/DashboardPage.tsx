@@ -11,9 +11,9 @@ import { SalesFunnel } from './SalesFunnel'
 
 /** What has happened, where things stand and what to do next. */
 export function DashboardPage() {
-  const { data, error, refetch } = useDashboard()
-  if (!data) return <LoadState error={error} onRetry={refetch} />
   const day = today()
+  const { data, error, refetch } = useDashboard(day)
+  if (!data) return <LoadState error={error} onRetry={refetch} />
   return (
     <>
       <div className="mb-[22px] flex items-baseline gap-5">

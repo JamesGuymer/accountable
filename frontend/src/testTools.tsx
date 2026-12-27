@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { createQueryClient } from './api/queryClient'
-import type { ContactRow, DealRow, OrganizationRow, TimelineEntry } from './api/types'
+import type { ContactRow, Dashboard, DealRow, OrganizationRow, TimelineEntry } from './api/types'
 
 /** Records for the unit tests: give only the fields that matter. */
 export const aDeal = (fields: Partial<DealRow> = {}): DealRow => ({
@@ -77,6 +77,16 @@ export const aStageChange = (fields: Partial<TimelineEntry> = {}) =>
     to_stage: 'negotiation',
     ...fields,
   })
+
+/** The dashboard of a database with nothing in it, apart from the headline figures given. */
+export const aDashboard = (headline: Partial<Dashboard['headline']> = {}): Dashboard => ({
+  headline: { won_revenue: 0, won_deals: 0, open_value: 0, expected_revenue: 0, ...headline },
+  months: [],
+  pipeline: [],
+  funnel: [{ stage: 'new', value: 0, moved_on: null }],
+  follow_ups: [],
+  recent: [],
+})
 
 type Sent = { method: string; path: string; body: unknown }
 

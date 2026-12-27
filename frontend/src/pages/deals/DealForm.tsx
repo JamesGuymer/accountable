@@ -5,6 +5,7 @@ import type { DealRow, Stage } from '../../api/types'
 import { Field, orNull } from '../../components/Field'
 import { FormDialog } from '../../components/FormDialog'
 import { RecordSelectField, SelectField } from '../../components/SelectField'
+import { changes } from '../../lib/changes'
 import { today } from '../../lib/dates'
 import { isOpen, label, PROBABILITY, STAGES } from '../../lib/stages'
 
@@ -17,7 +18,9 @@ type Props = {
 
 const LARGEST = 1_000_000_000
 
-export function DealForm({ deal, start, onClose }: Props) {
+export function DealForm({ deal: latest, start, onClose }: Props) {
+  // The page behind may load the record again, so the form keeps the one it was opened with.
+  const [deal] = useState(latest)
   const save = useSave('deals', IN_DIALOG)
   const organizations = useOrganizations().data ?? []
   const contacts = useContacts().data ?? []
@@ -28,6 +31,8 @@ export function DealForm({ deal, start, onClose }: Props) {
   const [probability, setProbability] = useState(String(deal?.probability ?? PROBABILITY[first.stage]))
   const [contact, setContact] = useState(first.contact_id)
   const [organization, setOrganization] = useState(first.organization_id)
+  // An organization that came from the contact follows a change of contact. One that was chosen doesn't.
+  const [isFilledIn, setIsFilledIn] = useState(Boolean(start?.contact_id))
   const [expected, setExpected] = useState(deal?.expected_close_on ?? '')
   const [closed, setClosed] = useState(deal?.closed_on ?? today())
 
@@ -39,7 +44,13 @@ export function DealForm({ deal, start, onClose }: Props) {
   }
   const chooseContact = (id: number | null) => {
     setContact(id)
-    if (organization === null) setOrganization(contacts.find((one) => one.id === id)?.organization_id ?? null)
+    if (organization !== null && !isFilledIn) return
+    setOrganization(contacts.find((one) => one.id === id)?.organization_id ?? null)
+    setIsFilledIn(true)
+  }
+  const chooseOrganization = (id: number | null) => {
+    setOrganization(id)
+    setIsFilledIn(false)
   }
   // The expected date of a closed deal is left as it was, so that reopening it brings it back.
   const closeDate = isOpen(stage) ? { expected_close_on: orNull(expected) } : { closed_on: closed }
@@ -52,12 +63,14 @@ export function DealForm({ deal, start, onClose }: Props) {
     contact_id: contact,
     ...closeDate,
   }
+  // A new stage brings its own probability and closing date, so the ones shown here are always sent with it.
+  const withStage = stage !== deal?.stage && { probability: fields.probability, ...closeDate }
   return (
     <FormDialog
       title={deal ? 'Edit deal' : 'Add deal'}
       submitLabel={deal ? 'Save' : 'Add deal'}
       save={save}
-      onSubmit={() => save.mutate({ id: deal?.id, fields }, { onSuccess: onClose })}
+      onSubmit={() => save.mutate({ id: deal?.id, fields: { ...changes(deal, fields), ...withStage } }, { onSuccess: onClose })}
       onClose={onClose}
     >
       <Field label="Name" value={name} onChange={setName} required />
@@ -92,7 +105,7 @@ export function DealForm({ deal, start, onClose }: Props) {
         none="No organization"
         records={organizations}
         value={organization}
-        onChange={setOrganization}
+        onChange={chooseOrganization}
       />
     </FormDialog>
   )

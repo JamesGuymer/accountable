@@ -5,6 +5,7 @@ import type { ContactRow, Status } from '../../api/types'
 import { Field, orNull } from '../../components/Field'
 import { FormDialog } from '../../components/FormDialog'
 import { RecordSelectField, SelectField } from '../../components/SelectField'
+import { changes } from '../../lib/changes'
 import { label } from '../../lib/stages'
 
 export const STATUSES: Status[] = ['lead', 'qualified', 'customer']
@@ -12,7 +13,9 @@ export const STATUSES: Status[] = ['lead', 'qualified', 'customer']
 /** `organizationId` is chosen already when adding a contact from an organization's page. */
 type Props = { contact?: ContactRow; organizationId?: number; onClose: () => void }
 
-export function ContactForm({ contact, organizationId, onClose }: Props) {
+export function ContactForm({ contact: latest, organizationId, onClose }: Props) {
+  // The page behind may load the record again, so the form keeps the one it was opened with.
+  const [contact] = useState(latest)
   const save = useSave('contacts', IN_DIALOG)
   const organizations = useOrganizations().data ?? []
   const [name, setName] = useState(contact?.name ?? '')
@@ -34,7 +37,7 @@ export function ContactForm({ contact, organizationId, onClose }: Props) {
       title={contact ? 'Edit contact' : 'Add contact'}
       submitLabel={contact ? 'Save' : 'Add contact'}
       save={save}
-      onSubmit={() => save.mutate({ id: contact?.id, fields }, { onSuccess: onClose })}
+      onSubmit={() => save.mutate({ id: contact?.id, fields: changes(contact, fields) }, { onSuccess: onClose })}
       onClose={onClose}
     >
       <Field label="Name" value={name} onChange={setName} required />

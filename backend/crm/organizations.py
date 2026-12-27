@@ -3,7 +3,7 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.crm.contacts import contact_rows
 from backend.crm.deals import deal_rows
-from backend.crm.schemas import NewOrganization, OrganizationDetail, OrganizationEdit, OrganizationRow
+from backend.crm.schemas import Id, NewOrganization, OrganizationDetail, OrganizationEdit, OrganizationRow
 from backend.crm.stages import OPEN_STAGES
 from backend.crm.tables import contacts, deals, organizations
 from backend.db import Db, Now, only
@@ -35,7 +35,7 @@ def list_organizations(db: Db):
 
 
 @router.get("/{id}", response_model=OrganizationDetail)
-def get_organization(id: int, db: Db):
+def get_organization(id: Id, db: Db):
     return {
         **find(db, id),
         "contacts": contact_rows(db, contacts.c.organization_id == id),
@@ -51,7 +51,7 @@ def add_organization(organization: NewOrganization, db: Db, now: Now):
 
 
 @router.patch("/{id}", response_model=OrganizationRow)
-def edit_organization(id: int, organization: OrganizationEdit, db: Db):
+def edit_organization(id: Id, organization: OrganizationEdit, db: Db):
     find(db, id)
     if fields := organization.model_dump(exclude_unset=True):
         db.execute(update(organizations).where(organizations.c.id == id).values(fields))
@@ -59,6 +59,6 @@ def edit_organization(id: int, organization: OrganizationEdit, db: Db):
 
 
 @router.delete("/{id}", status_code=204)
-def delete_organization(id: int, db: Db) -> None:
+def delete_organization(id: Id, db: Db) -> None:
     find(db, id)
     db.execute(delete(organizations).where(organizations.c.id == id))

@@ -76,6 +76,7 @@ The dashboard, the pipeline board, quick record keeping and reliable follow-ups 
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up. A lost deal counts in the funnel up to the furthest stage it reached.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline. The project's owner decides whether this is met: they approve the dashboard mockup before the build, then every finished screen.
 8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+9. Before it's called done, the coding agent has used it end to end in a real browser, the way is salesperson would: every section and every action above, every screen checked by eye, with no errors in the browser's console, fixing what it finds. Then the project only uses it themselves and has the final say, including how it looks. Passing tests is necessary, but isn't enough.
 
 ## Open questions
 

@@ -3,7 +3,7 @@ import type { ContactRow, DealRow } from '../frontend/src/api/types'
 import { shortDate } from '../frontend/src/lib/dates'
 import { expect, test } from './fixtures'
 import { card, cardNames, cards, column, drag, refreshAfter, settled } from './drag'
-import { choose, dayFromNow, load, submit } from './forms'
+import { choose, comeBack, dayFromNow, load, submit } from './forms'
 
 const SOLAR = 'Solar canopy, Tidewater Brewing'
 
@@ -97,6 +97,25 @@ test('the page scrolls while dragging to a column whose end is below the window'
   await page.mouse.up()
   await settled(page)
   expect((await cardNames(page, 'New')).at(-1)).toBe(first)
+})
+
+test('the board keeps working when a deal is deleted elsewhere while its card is dragged', async ({ page }) => {
+  const [first] = await cardNames(page, 'New')
+  const deal = (await load<DealRow[]>(page, 'deals')).find((one) => labelOf(one) === first)!
+  const start = (await card(page, first).boundingBox())!
+  await page.mouse.move(start.x + 100, start.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(start.x + 110, start.y + 40, { steps: 3 })
+  await page.request.delete(`/api/deals/${deal.id}`)
+  await comeBack(page, 'deals')
+  await expect(card(page, first)).toHaveCount(0)
+  const target = (await cards(page, 'Proposal').first().boundingBox())!
+  await page.mouse.move(target.x + 100, target.y + 20, { steps: 5 })
+  await page.mouse.up()
+
+  await page.request.post('/api/deals', { data: { name: 'Wind turbine', value: 5000 } })
+  await comeBack(page, 'deals')
+  await expect(card(page, 'Wind turbine')).toBeVisible()
 })
 
 test('pointing at the block on a card shows its value and probability', async ({ page }) => {

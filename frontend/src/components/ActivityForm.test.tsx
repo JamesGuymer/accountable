@@ -64,6 +64,16 @@ test('a year of more than four digits is refused', () => {
   expect(followUp()).toBeInvalid()
 })
 
+test('an edit sends only what was changed', async () => {
+  const sent = serve({})
+  const activity = anActivity({ id: 8, follow_up_on: '2027-01-04' })
+  const user = show(<ActivityForm owner={{ deal_id: 1 }} activity={activity} onClose={() => {}} />)
+  await user.type(screen.getByLabelText('Description'), ' again')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(sent).toHaveLength(1))
+  expect(sent[0]).toEqual({ method: 'PATCH', path: '/api/activities/8', body: { description: 'Talked through the quote again' } })
+})
+
 test('a changed time is sent in UTC', async () => {
   const sent = serve({})
   const user = show(<ActivityForm owner={{ deal_id: 1 }} activity={anActivity()} onClose={() => {}} />)

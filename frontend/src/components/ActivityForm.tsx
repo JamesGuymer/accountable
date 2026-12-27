@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IN_DIALOG, useSave } from '../api/mutations'
 import type { ActivityType, TimelineEntry } from '../api/types'
+import { changes } from '../lib/changes'
 import { momentField } from '../lib/dates'
 import { label } from '../lib/stages'
 import { Field, orNull, TextArea } from './Field'
@@ -34,7 +35,8 @@ export function ActivityForm({ owner, activity, onClose }: Props) {
       follow_up_on: orNull(followUp),
       done,
     }
-    save.mutate({ id: activity?.id, fields: activity ? fields : { ...owner, ...fields } }, { onSuccess: onClose })
+    const sent = activity ? changes({ ...activity, happened_at: moment }, fields) : { ...owner, ...fields }
+    save.mutate({ id: activity?.id, fields: sent }, { onSuccess: onClose })
   }
   return (
     <FormDialog

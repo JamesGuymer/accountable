@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date
 from pathlib import Path
@@ -86,6 +87,18 @@ def test_saves_at_the_same_moment_take_turns(client: TestClient):
     deals = [add(client, "deals")["id"] for _ in range(2)]
     with ThreadPoolExecutor() as pool:
         assert list(pool.map(rename, deals)) == [{200}, {200}]
+
+
+@pytest.mark.parametrize("load", [seed.prepare, seed.reset])
+def test_loading_the_sample_data_waits_for_a_save_to_finish(path: Path, load: Callable):
+    engine = open_engine(path)
+    with ThreadPoolExecutor() as pool:
+        with engine.execution_options(saving=True).begin():
+            loading = pool.submit(load, engine, NOW)
+            with pytest.raises(TimeoutError):
+                loading.result(timeout=0.3)
+        loading.result()
+    assert count(engine) == 25
 
 
 def test_the_database_file_is_in_the_data_folder_unless_told_otherwise(monkeypatch: pytest.MonkeyPatch):

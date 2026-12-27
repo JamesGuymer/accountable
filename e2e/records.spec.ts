@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { ContactDetail, ContactRow, DealRow, OrganizationDetail } from '../frontend/src/api/types'
 import { expect, test } from './fixtures'
-import { choose, confirmDelete, load, submit } from './forms'
+import { choose, comeBack, confirmDelete, load, submit } from './forms'
 
 const headings = (page: Page) => page.getByRole('columnheader').allInnerTexts()
 const search = (page: Page, text: string) => page.getByRole('searchbox').fill(text)
@@ -316,6 +316,21 @@ test("an open form doesn't follow a jump back to another record of the same kind
   await expect(page.getByRole('heading', { name: first.name, level: 1 })).toBeVisible()
 })
 
+test('renaming a deal in a form opened before it was won leaves it won', async ({ page }) => {
+  const deal = (await load<DealRow[]>(page, 'deals')).find(({ stage }) => stage === 'proposal')!
+  await page.goto(`/deals/${deal.id}`)
+  await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.request.post(`/api/deals/${deal.id}/move`, { data: { stage: 'won', before_id: null } })
+  const won = await load<DealRow>(page, `deals/${deal.id}`)
+
+  // The deal is loaded again behind the form.
+  await comeBack(page, `deals/${deal.id}`)
+  await page.getByLabel('Name').fill('Renamed')
+  await submit(page, 'Save')
+  expect(await load<DealRow>(page, `deals/${deal.id}`)).toEqual({ ...won, name: 'Renamed' })
+})
+
 test('a contact and a deal added from an organization belong to it', async ({ page }) => {
   await page.goto('/organizations')
   await add(page, 'organization')
@@ -343,7 +358,7 @@ test('a contact and a deal added from an organization belong to it', async ({ pa
 
 test.describe('a record that is gone', () => {
   test.use({ failsOnPurpose: true })
-  for (const id of ['999999', 'abc'])
+  for (const id of ['999999', 'abc', '99999999999999999999'])
     test(`its page, /deals/${id}, says so and leads back to the table`, async ({ page }) => {
       await page.goto(`/deals/${id}`)
       await expect(page.getByRole('alert')).toContainText('This deal no longer exists.')

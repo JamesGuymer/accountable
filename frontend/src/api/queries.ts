@@ -22,4 +22,7 @@ export const useOrganization = (id: number) => useLoad<OrganizationDetail>('orga
 export const useContact = (id: number) => useLoad<ContactDetail>('contacts', id)
 export const useDeal = (id: number) => useLoad<DealRow>('deals', id)
 export const useTimeline = (kind: 'contacts' | 'deals', id: number) => useLoad<TimelineEntry[]>(kind, id, 'timeline')
-export const useDashboard = () => useLoad<Dashboard>('dashboard')
+
+/** The figures depend on today's date, so the day is part of the key and a new one loads them again. */
+export const useDashboard = (day: string) =>
+  useQuery({ queryKey: ['dashboard', day], queryFn: () => request<Dashboard>('/dashboard') })

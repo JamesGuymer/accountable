@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from backend.crm.schemas import DealEdit, DealRow, Move, NewDeal, TimelineEntry
+from backend.crm.schemas import DealEdit, DealRow, Id, Move, NewDeal, TimelineEntry
 from backend.crm.stages import OPEN_STAGES, PROBABILITY, Stage, enter_stage, place, place_on_top
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
 from backend.crm.timeline import timeline
@@ -67,12 +67,12 @@ def list_deals(db: Db):
 
 
 @router.get("/{id}", response_model=DealRow)
-def get_deal(id: int, db: Db):
+def get_deal(id: Id, db: Db):
     return find(db, id)
 
 
 @router.get("/{id}/timeline", response_model=list[TimelineEntry])
-def get_timeline(id: int, db: Db):
+def get_timeline(id: Id, db: Db):
     find(db, id)
     return timeline(db, deal_id=id)
 
@@ -90,7 +90,7 @@ def add_deal(deal: NewDeal, db: Db, now: Now):
 
 
 @router.patch("/{id}", response_model=DealRow)
-def edit_deal(id: int, deal: DealEdit, db: Db, now: Now):
+def edit_deal(id: Id, deal: DealEdit, db: Db, now: Now):
     """The other fields are saved before the stage, so a contact chosen in the same edit becomes the customer."""
     from_stage = find(db, id)["stage"]
     stage = deal.stage if "stage" in deal.model_fields_set else from_stage
@@ -105,7 +105,7 @@ def edit_deal(id: int, deal: DealEdit, db: Db, now: Now):
 
 
 @router.post("/{id}/move", response_model=DealRow)
-def move_deal(id: int, move: Move, db: Db, now: Now):
+def move_deal(id: Id, move: Move, db: Db, now: Now):
     from_stage = find(db, id)["stage"]
     if move.stage != from_stage:
         enter_stage(db, id, move.stage, now, from_stage)
@@ -114,6 +114,6 @@ def move_deal(id: int, move: Move, db: Db, now: Now):
 
 
 @router.delete("/{id}", status_code=204)
-def delete_deal(id: int, db: Db) -> None:
+def delete_deal(id: Id, db: Db) -> None:
     find(db, id)
     db.execute(delete(deals).where(deals.c.id == id))

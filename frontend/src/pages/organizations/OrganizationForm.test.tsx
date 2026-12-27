@@ -29,11 +29,13 @@ test('what was typed is sent, with blanks as null', async () => {
   ])
 })
 
-test('an edit starts with what is saved', async () => {
+test('an edit starts with what is saved, and sends only what was changed', async () => {
   const sent = serve({})
   const user = show(<OrganizationForm organization={anOrganization({ id: 7, notes: 'Big' })} onClose={() => {}} />)
+  expect(screen.getByLabelText('Name')).toHaveValue('Northwind Foods')
+  expect(screen.getByLabelText('Notes')).toHaveValue('Big')
   await user.clear(screen.getByLabelText('Notes'))
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(sent).toHaveLength(1))
-  expect(sent[0]).toMatchObject({ method: 'PATCH', path: '/api/organizations/7', body: { name: 'Northwind Foods', notes: null } })
+  expect(sent[0]).toEqual({ method: 'PATCH', path: '/api/organizations/7', body: { notes: null } })
 })

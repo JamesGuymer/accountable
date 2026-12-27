@@ -24,6 +24,13 @@ export async function confirmDelete(page: Page) {
   return text
 }
 
+/** Comes back to the window, which loads what is on the page again. */
+export async function comeBack(page: Page, path: string) {
+  const loaded = page.waitForResponse(`/api/${path}`)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await loaded
+}
+
 /** A date counted from today, as a date field takes it. */
 export const dayFromNow = (days: number) => {
   const now = new Date()

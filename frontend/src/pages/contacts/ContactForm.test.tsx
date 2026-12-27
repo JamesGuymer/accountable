@@ -31,3 +31,13 @@ test('an organization can be chosen, and taken away again', async () => {
   await waitFor(() => expect(sent).toHaveLength(1))
   expect(sent[0]).toMatchObject({ method: 'PATCH', path: '/api/contacts/9', body: { organization_id: null } })
 })
+
+test('an edit sends only what was changed', async () => {
+  const sent = serve(ORGANIZATIONS)
+  const contact = aContact({ id: 9, email: 'dale@kestrelcold.example', organization_id: 4 })
+  const user = show(<ContactForm contact={contact} onClose={() => {}} />)
+  await user.type(screen.getByLabelText('Phone'), '(503) 555-0113')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(sent).toHaveLength(1))
+  expect(sent[0]).toEqual({ method: 'PATCH', path: '/api/contacts/9', body: { phone: '(503) 555-0113' } })
+})

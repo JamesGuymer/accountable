@@ -93,6 +93,33 @@ def test_a_link_to_a_missing_record_is_refused(client: TestClient):
     assert client.patch(f"/api/deals/{id}", json={"organization_id": 9}).status_code == 422
 
 
+@pytest.mark.parametrize("id", [2**63, -(2**63) - 1])
+def test_an_id_too_large_for_the_database_is_refused(client: TestClient, id: int):
+    for path in ["organizations", "contacts", "deals"]:
+        assert client.get(f"/api/{path}/{id}").status_code == 422, path
+    for path in ["contacts", "deals"]:
+        assert client.get(f"/api/{path}/{id}/timeline").status_code == 422, path
+    for path in ["organizations", "contacts", "deals", "activities"]:
+        assert client.patch(f"/api/{path}/{id}", json={}).status_code == 422, path
+        assert client.delete(f"/api/{path}/{id}").status_code == 422, path
+    assert client.post(f"/api/deals/{id}/move", json={"stage": "won", "before_id": None}).status_code == 422
+    assert client.post("/api/contacts", json={"name": "Dale", "organization_id": id}).status_code == 422
+    assert client.post("/api/deals", json={"name": "Audit", "value": 1, "organization_id": id}).status_code == 422
+    assert client.post("/api/deals", json={"name": "Audit", "value": 1, "contact_id": id}).status_code == 422
+    for owner in ["contact_id", "deal_id"]:
+        assert client.post("/api/activities", json={"type": "note", "description": "x", owner: id}).status_code == 422
+
+
+def test_the_largest_id_is_only_missing(client: TestClient):
+    assert client.get(f"/api/deals/{2**63 - 1}").status_code == 404
+
+
+@pytest.mark.parametrize("moment", ["0001-01-01T00:00:00+14:00", "9999-12-31T23:59:00-12:00"])
+def test_a_time_that_has_no_utc_date_is_refused(client: TestClient, moment: str):
+    activity = {"type": "note", "description": "x", "deal_id": add(client, "deals")["id"], "happened_at": moment}
+    assert client.post("/api/activities", json=activity).status_code == 422
+
+
 @pytest.fixture
 def linked(client: TestClient) -> dict[str, int]:
     """An organization with two contacts and two deals, one of them won, and an activity on the first of each."""

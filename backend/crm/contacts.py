@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.crm.deals import deal_rows
-from backend.crm.schemas import ContactDetail, ContactEdit, ContactRow, NewContact, TimelineEntry
+from backend.crm.schemas import ContactDetail, ContactEdit, ContactRow, Id, NewContact, TimelineEntry
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.crm.timeline import timeline
 from backend.db import Db, Now, only
@@ -38,12 +38,12 @@ def list_contacts(db: Db):
 
 
 @router.get("/{id}", response_model=ContactDetail)
-def get_contact(id: int, db: Db):
+def get_contact(id: Id, db: Db):
     return {**find(db, id), "deals": deal_rows(db, deals.c.contact_id == id)}
 
 
 @router.get("/{id}/timeline", response_model=list[TimelineEntry])
-def get_timeline(id: int, db: Db):
+def get_timeline(id: Id, db: Db):
     find(db, id)
     return timeline(db, contact_id=id)
 
@@ -55,7 +55,7 @@ def add_contact(contact: NewContact, db: Db, now: Now):
 
 
 @router.patch("/{id}", response_model=ContactRow)
-def edit_contact(id: int, contact: ContactEdit, db: Db):
+def edit_contact(id: Id, contact: ContactEdit, db: Db):
     find(db, id)
     if fields := contact.model_dump(exclude_unset=True):
         db.execute(update(contacts).where(contacts.c.id == id).values(fields))
@@ -63,6 +63,6 @@ def edit_contact(id: int, contact: ContactEdit, db: Db):
 
 
 @router.delete("/{id}", status_code=204)
-def delete_contact(id: int, db: Db) -> None:
+def delete_contact(id: Id, db: Db) -> None:
     find(db, id)
     db.execute(delete(contacts).where(contacts.c.id == id))
