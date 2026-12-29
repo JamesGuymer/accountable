@@ -159,7 +159,7 @@ The dashboard, the pipeline board, quick record keeping and reliable follow-ups 
 ### Starting, resetting and sample data
 
 - `RUN-1` **Set up once, online:** install Node.js and uv, then run `npm install` and `uv sync`. `docs/STATUS.md` gives the steps.
-- `RUN-2` **Start:** `npm run dev`, then open `http://localhost:5173`. This works offline.
+- `RUN-2` **Start:** `npm run dev`, then open `http://localhost:5200`. This works offline.
 - `RUN-3` **Reset:** `npm run seed` replaces all the data with the sample data, even while the app is running.
 - `RUN-4` A new database is filled with the sample data. An existing one is never refilled, even if everything in it has been deleted.
 - `RUN-5` The sample has about 25 organizations in at least six industries, 50 contacts, 70 deals and 120 activities. Its dates are counted from the day it's loaded.
@@ -186,7 +186,7 @@ Choices that shape the design. The sections after this one have the detail.
 `ARCH-1` The browser runs a React app that gets all its data from a JSON API. Vite serves the app and passes `/api` requests to FastAPI, which keeps the data in one SQLite file. Both listen only on this computer.
 
 ```text
-Browser -> Vite :5173 -> /api -> FastAPI :8000 -> SQLite file
+Browser -> Vite :5200 -> /api -> FastAPI :8000 -> SQLite file
 ```
 
 - `ARCH-2` The API answers only requests addressed to `localhost` or `127.0.0.1`.

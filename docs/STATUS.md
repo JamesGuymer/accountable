@@ -90,7 +90,7 @@ uv sync
 npm run dev
 ```
 
-Open http://localhost:5173. The first start fills a new database with sample data. Ctrl+C stops the app. It works offline.
+Open http://localhost:5200. The first start fills a new database with sample data. Ctrl+C stops the app. It works offline.
 
 ## Reset
 

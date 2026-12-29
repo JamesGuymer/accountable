@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config'
 if (process.env.VITEST) process.env.TZ = 'America/New_York'
 
 const apiPort = process.env.UVICORN_PORT ?? '8000'
-const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173)
+const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5200)
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
