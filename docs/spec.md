@@ -31,11 +31,13 @@ The dashboard, the pipeline board, quick record keeping and reliable follow-ups 
 ### Everywhere
 
 - `ALL-1` A navigation bar links to Dashboard, Organizations, Contacts, Deals and Pipeline. The app opens on the dashboard.
-- `ALL-2` Every change is saved to the database as it's made, and survives a refresh and a restart.
+- `ALL-2` Every change is saved to the database as it's made, and survives a refresh and a restart. The one exception is the choice of light or dark mode, which the browser keeps (`ALL-8`).
 - `ALL-3` If a change can't be saved, the app says so and shows the last saved data. A form that fails keeps what was typed.
 - `ALL-4` A screen, table, column or timeline with nothing in it says so and offers the way to add something.
 - `ALL-5` "Today" is the date on the computer Accountable runs on. A page left open overnight moves on to the new day by itself.
 - `ALL-6` A page that can't load says why and offers to try again. An address with no page, or whose record no longer exists, says so and offers a way back.
+- `ALL-7` A toggle on every page switches the whole app between light and dark mode at once, including charts, dialogs and messages. The app starts in light mode, whatever the device's own setting.
+- `ALL-8` The browser remembers the mode, so it survives a refresh and a restart. A page opened in dark mode never shows light mode first. `npm run seed` doesn't change the mode, and another browser starts in light mode.
 
 ### Tables: Organizations, Contacts and Deals
 
@@ -170,13 +172,14 @@ The dashboard, the pipeline board, quick record keeping and reliable follow-ups 
 
 Choices that shape the design. The sections after this one have the detail.
 
-- `DEC-1` **Stage colors:** the four open stages take the brand order (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean). Won is Midnight and Lost is a muted grey-blue. Raspberry is only for late, overdue and Delete.
-- `DEC-2` **Readable text:** white on Cerulean or Raspberry is only for large or bold text, because the contrast is too low when small. Small badges use a pale tint with a darkened version of the color.
+- `DEC-1` **Stage colors:** the four open stages take the brand order (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean). Won is Midnight in light mode and Sea Mist in dark mode, where Midnight would almost disappear. Lost is a muted grey-blue. Raspberry is only for late, overdue and Delete.
+- `DEC-2` **Readable text:** in both modes, small text has a contrast of at least 4.5 to 1 with what's behind it, and large or bold text at least 3 to 1. White on Cerulean or Raspberry is only for large or bold text, because the contrast is too low when small. Small badges use a pale tint with a darkened version of the color or, in dark mode, a deep tint with a lightened version.
 - `DEC-3` **Reopened deals in the funnel:** a deal counts in Won only while it is won. Once reopened, it counts up to its furthest open stage.
 - `DEC-4` **Drag and drop:** `@dnd-kit/react`, pinned to an exact version because it hasn't reached version 1.
 - `DEC-5` **Deal values:** whole US dollars, with no cents.
 - `DEC-6` **Dashboard period:** the monthly charts cover the last 12 months including this one. The funnel covers every deal.
 - `DEC-7` **Layout:** on December 26, 2026 the project's owner chose the dashboard of mockup 2 and the pipeline board of mockup 3, which they preferred to mockup 2's, with a new top-down funnel in place of mockup 2's steps.
+- `DEC-8` **Remembering the mode:** the browser keeps it, because it's a display preference, and the database is for the business's records. The page can then be drawn in the right mode without waiting for the API.
 
 ### How it fits together
 
@@ -188,6 +191,7 @@ Browser -> Vite :5173 -> /api -> FastAPI :8000 -> SQLite file
 
 - `ARCH-2` The API answers only requests addressed to `localhost` or `127.0.0.1`.
 - `ARCH-3` The browser sends one save at a time, in order, and loads what's on screen again after each one. A load that fails because the server isn't answering is tried twice more. Neither waits for the internet.
+- `ARCH-4` The mode is kept in the browser's local storage, and is applied before the page is first drawn.
 
 ### Libraries
 
@@ -282,23 +286,25 @@ frontend/src/
   components/             table, dialog, form fields, badge, timeline
   lib/                    dates, money, stages and other small helpers
   pages/                  one folder for each section
-  theme.css               the brand's colors and fonts
+  theme.css               the brand's fonts, and its colors in both modes
 e2e/                      the browser tests
 ```
 
 `CODE-2` The database is `backend/data/accountable.db`, which git ignores. Three environment variables let the tests run beside the real app: `ACCOUNTABLE_DB` for the database, `UVICORN_PORT` for the API's port and `ACCOUNTABLE_WEB_PORT` for Vite's.
 
+`CODE-3` Every color is a token in `theme.css`, which sets its value for each mode. Components use the tokens, with no colors of their own and no special cases for dark mode.
+
 ### Look
 
-`LOOK-1` The look follows the brand skill, which takes priority over any general design guidance. It's in light mode, for screens 1280 pixels wide and up.
+`LOOK-1` The look follows the brand skill, which takes priority over any general design guidance. It has a light mode and a dark mode, for screens 1280 pixels wide and up. Where a statement names no mode, it's for both.
 
-- `LOOK-2` **Surfaces:** the page is `#F0F4F5`. Panels and cards are white and rounded, with no outline, no border on a single edge and no line across the top of the page. The pipeline's columns are the one exception to white: they use their stage's colors. Gradients are used sparingly, if at all.
-- `LOOK-3` **Text:** Midnight `#073B4C` in Instrument Sans. Money, dates, percentages and counts are in JetBrains Mono. A number within a phrase, such as "6 deals", stays in Instrument Sans. Instrument Serif is only for the line beside the dashboard's heading.
+- `LOOK-2` **Surfaces:** in light mode the page is `#F0F4F5`, with white panels and cards. In dark mode the page is `#04232E`, with black ones, `#000000`. Panels and cards are rounded, with no outline, no border on a single edge and no line across the top of the page. The pipeline's columns are the one exception to white and black: they use their stage's colors. Gradients are used sparingly, if at all.
+- `LOOK-3` **Text:** Midnight `#073B4C` in light mode and Sea Mist `#CDD8DB` in dark mode, in Instrument Sans. Money, dates, percentages and counts are in JetBrains Mono. A number within a phrase, such as "6 deals", stays in Instrument Sans. Instrument Serif is only for the line beside the dashboard's heading.
 - `LOOK-4` **Main buttons:** Sea Green with Midnight text. A Delete button in a dialog is Raspberry with bold white text.
 - `LOOK-5` **Wording:** plain business English, with short labels and no exclamation marks. Money always has its currency, such as "$48,000", or "$48k" on a chart.
 - `LOOK-6` **Late and overdue** use Raspberry with a word beside it, so color is never the only signal.
 
-`LOOK-7` The colors:
+`LOOK-7` The colors in light mode:
 
 | Used for | Color | Pale tint | Darkened for small text | Contrast on white |
 | --- | --- | --- | --- | --- |
@@ -312,9 +318,28 @@ e2e/                      the browser tests
 
 `LOOK-8` A contact's status badge borrows a stage's colors: Negotiation's for Lead, Qualified's for Qualified and New's for Customer.
 
+`LOOK-9` The colors in dark mode. Only Won's main color differs from light mode:
+
+| Used for | Color | Deep tint | Lightened for small text | Contrast on black | Contrast on the deep tint |
+| --- | --- | --- | --- | --- | --- |
+| New | `#06D6A0` | `#023E2E` | `#6AE6C6` | 13.75 | 7.94 |
+| Qualified | `#FFC145` | `#443312` | `#FFDA8F` | 15.68 | 9.07 |
+| Proposal | `#F78C6B` | `#4F2D22` | `#FABAA6` | 12.64 | 7.30 |
+| Negotiation | `#118AB2` | `#073B4C` | `#70B9D1` | 9.55 | 5.49 |
+| Won | `#CDD8DB` | `#3C4041` | Not needed | 14.44 | 7.21 |
+| Lost and secondary text | `#4F6B75` | `#222F33` | `#8FA3AB` | 7.99 | 5.25 |
+| Late and overdue | `#EF476F` | `#611D2D` | `#F591A9` | 9.51 | 5.52 |
+
+- `LOOK-10` **Tints:** wherever this file calls part of the screen pale, dark mode uses the deep tint.
+- `LOOK-11` **Text on a color** is the same in both modes: Midnight on Sea Green, Marigold and Coral, and white on Cerulean, Raspberry and Lost's grey-blue. On Won it's white in light mode and Midnight in dark mode.
+- `LOOK-12` **Dialogs and the lists of choices they open** are white in light mode and Midnight in dark mode, where a black one would have no visible edge against the black panels behind it.
+- `LOOK-13` **Messages about a failed save, the figures shown by pointing and the chosen status filter** are Midnight with white text in light mode, and Sea Mist with Midnight text in dark mode.
+- `LOOK-14` **The line and bar charts** are drawn in the main text's color.
+- `LOOK-15` **The browser's own parts,** such as date pickers and scrollbars, follow the mode too.
+
 ### Layout
 
-`LAY-1` `docs/mockups/4-day-book-board.html` shows the dashboard and the pipeline as designed, with a screenshot of each beside it. If it and this file disagree, this file wins. Mockups 1 to 3 are kept only as a record.
+`LAY-1` `docs/mockups/4-day-book-board.html` shows the dashboard and the pipeline as designed, with a screenshot of each beside it, in light mode only. If it and this file disagree, this file wins. Mockups 1 to 3 are kept only as a record.
 
 - `LAY-2` **Navigation** runs down the left side, with an icon above each name. The current section's icon is on Sea Green.
 - `LAY-3` **The dashboard's heading** is today's date. Beside it, a line in Instrument Serif says how many follow-ups are overdue and due today, such as "Three follow-ups are overdue and one is due today." It leaves out whichever there are none of, and says so if there are neither. Numbers are words up to nine.
@@ -325,7 +350,7 @@ e2e/                      the browser tests
 - `LAY-8` **Open pipeline by stage** is one bar for each open stage: the pale part is the total value and the solid part the expected revenue.
 - `LAY-9` **Revenue and deals won** share one panel, with the line chart above the bar chart and one row of months under both.
 - `LAY-10` **The sales funnel** narrows from New at the top to Won at the bottom.
-  - `LAY-11` Each stage is a band in its own color, with its name and value inside. A label that doesn't fit goes to the right of its band, in Midnight.
+  - `LAY-11` Each stage is a band in its own color, with its name and value inside. A label that doesn't fit goes to the right of its band, in the main text's color.
   - `LAY-12` The top of each band is as wide as the stage's value. One smooth curve runs down each side, and Won is the straight spout.
   - `LAY-13` Thin lines lead from the joins to the share of the value that moved on, such as "87% moved on". A stage with no value has no share.
 - `LAY-14` **The pipeline board** has a column for each stage, all the same height. A solid header holds the stage's name and total value, and the pale column below holds the number of deals, the expected revenue, a plus button to add a deal and the cards.
@@ -333,13 +358,14 @@ e2e/                      the browser tests
 - `LAY-16` **In windows narrower than 1400 pixels,** the headline figures sit two by two.
 - `LAY-17` **Pointing at** a chart, a pipeline bar, a funnel band or a card's block shows its figures.
 - `LAY-18` **A record's page** has its details on the left, and its timeline or linked records on the right. A contact's deals are under their details.
+- `LAY-19` **The toggle for light and dark mode** is in the navigation, below Pipeline and in the same style as the links. It shows the mode it switches to: a moon and "Dark" in light mode, and a sun and "Light" in dark mode.
 
 ## Testing
 
 - `TEST-1` **Backend, pytest:** the records and links, stage-change rules, delete rules, card order, timelines, dashboard figures and sample data.
 - `TEST-2` **Frontend, Vitest:** the tables' search, sort and filter, the board's totals, the funnel's shape, late and overdue labels, timelines, dialogs, forms and pages.
-- `TEST-3` **End to end, Playwright in Chrome:** starting, restarting and resetting, every section, the record pages and timelines, an empty app and a salesperson's day from start to finish, with no errors in the browser's console.
-- `TEST-4` **By eye:** passing tests is necessary, but it isn't enough. Each new or changed screen is used in a real browser the way a salesperson would, with no errors in the console, and the project's owner has the final say on how it looks.
+- `TEST-3` **End to end, Playwright in Chrome:** starting, restarting and resetting, every section, the record pages and timelines, dark mode and that it's remembered after a reload, an empty app and a salesperson's day from start to finish, with no errors in the browser's console.
+- `TEST-4` **By eye:** passing tests is necessary, but it isn't enough. Each new or changed screen is used in both modes in a real browser the way a salesperson would, with no errors in the console, and the project's owner has the final say on how it looks.
 
 `TEST-5` Unit tests that depend on the date set it themselves, so they give the same result on any day. The end-to-end tests use the real date, and count their dates from today.
 
@@ -350,7 +376,7 @@ e2e/                      the browser tests
 - Sign-in, user accounts, several people sharing the same data, or a record of who did what
 - Use from anywhere but the computer it runs on
 - Backups or other protection for real customer data
-- A dark mode, or a layout for phones
+- A layout for phones, or following the device's own dark mode setting
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
