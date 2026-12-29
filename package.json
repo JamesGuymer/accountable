@@ -22,6 +22,7 @@
     "lint:tsc": "tsc --noEmit -p frontend && tsc --noEmit -p e2e",
     "lint:ty": "uv run ty check backend",
     "lint:gitleaks": "gitleaks git --no-banner --redact --verbose && gitleaks dir --no-banner --redact --verbose --config .gitleaks-files.toml",
+    "lint:plan": "node scripts/check-plan.mjs",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
     "test:backend": "uv run pytest --cov",
     "test:frontend": "npm test -w frontend",

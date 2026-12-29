@@ -38,13 +38,19 @@ This was tried in Chrome on December 29, 2026, in a throwaway copy with two of t
 | `pages/pipeline/Card` | The card is `panel`, and its shadow `shade` |
 | `pages/pipeline/Column` | The header's text is `on-stage`, replacing the `ON_DARK` list. The plus button is `panel`, and `on-ink` when hovered |
 | `pages/dashboard/FollowUps` | Today's row and its ring are `on-green` |
-| `pages/dashboard/MonthlyCharts` | The ring around the line's last point is `panel` |
+| `pages/dashboard/MonthlyCharts` | The rings around the line's last point and the one being pointed at are `panel` |
 | `pages/dashboard/OpenPipeline` | The key takes Won's two colors, through `data-stage="won"`. They're its colors today |
 | `pages/dashboard/SalesFunnel` | A label inside its band is `on-stage`, replacing the `LIGHT_TEXT` list. The thin lines are `guide` |
 
 ### Tests and docs
 
 `frontend/src/theme.test.ts`, `frontend/src/components/ModeToggle.test.tsx` and `e2e/mode.spec.ts` are new. `docs/STATUS.md` is updated, and four screenshots are added to `docs/changes/dark-mode/`.
+
+### Added after the build
+
+| File | Change |
+| --- | --- |
+| `frontend/vite.config.ts` | The app's default port is 5200 instead of 5173, which another of the owner's projects uses. It isn't part of dark mode: the owner asked for it on December 29, 2026. `docs/spec.md` (`RUN-2`, `ARCH-1`) and `docs/STATUS.md` give the new address |
 
 ### Tokens
 
@@ -85,7 +91,7 @@ In each phase, write the tests first and watch them fail. Use `npm run check:qui
 | Question | Choice |
 | --- | --- |
 | The toggle's name for screen readers and tests | "Switch to dark mode" or "Switch to light mode". The label on screen stays "Dark" or "Light". A test that looks for a button named "Light" would also find "Delete LED lighting refit" |
-| The name in local storage | `accountable-mode`. Other projects that run on `localhost:5173` share the same storage, so a plain `mode` could clash |
+| The name in local storage | `accountable-mode`. Any other project run on the same port shares the same storage, so a plain `mode` could clash |
 | Anything stored other than `dark` | Light mode |
 | A second window that's already open | It keeps its mode until it's reloaded |
 

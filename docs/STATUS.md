@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to approve the finished screens (criterion 7 in `docs/changes/mvp/intent.md`).
+The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has approved the finished screens (criterion 7 in `docs/changes/mvp/intent.md`).
 
 - [x] Phase 1: an empty app that starts and tests itself
 - [x] Phase 2: try the drag and drop
@@ -10,7 +10,7 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to a
 - [x] Phase 6: record pages and timelines
 - [x] Phase 7: the pipeline on real data
 - [x] Phase 8: the dashboard
-- [ ] Phase 9: finish. Everything is done except the owner's approval of the screens
+- [x] Phase 9: finish. Everything is done except the owner's approval of the screens
 
 Dark mode is built on the `dark-mode` branch, following `docs/changes/dark-mode/plan.md`. Screenshots of the dashboard and the pipeline in both modes are beside the plan.
 
@@ -18,7 +18,7 @@ Dark mode is built on the `dark-mode` branch, following `docs/changes/dark-mode/
 - [x] Phase 2: the toggle
 - [x] Phase 3: finish. The owner approved the look on December 29, 2026
 
-`npm run check` runs every check on the code: formatting, linting, types, secrets and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
+`npm run check` runs every check on the code: formatting, linting, types, secrets, the plan's list of files and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
 The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them. `docs/IMPROVE.md` says how to improve the harness before each merge.
 
@@ -74,6 +74,16 @@ Nits:
 - [x] `npm run seed` could fail with "database is locked" when the app was saving at the same moment, because the reset didn't wait its turn. Filling a new database had the same fault (`RUN-3`)
 - [x] A deal deleted in another window while its card was being dragged caused an error when it was dropped, and the board stopped following the saved deals (`PIPE-2`)
 - [x] The file lists in `docs/changes/mvp/plan.md` left out some of the files
+
+### Dark mode
+
+From the review of `dark-mode` against `main` with `docs/REVIEW.md`, on December 29, 2026. It's fixed.
+
+Important: none.
+
+Nits:
+
+- [x] `docs/changes/dark-mode/plan.md` didn't mention the new port, or list `vite.config.ts`. The MVP's plan had gone out of date in the same way, so `npm run check` now looks for changed files that the plan doesn't name
 
 ## Set up once, online
 

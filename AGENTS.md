@@ -13,11 +13,13 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When the work departs from `plan.md`, even in a late fix, update `plan.md` to match
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 ## Checks
 
-`npm run check` runs every check, and fails if any of them fails: formatting, linting, types, a search for secrets, and `npm test`. It takes about two minutes, and needs Google Chrome and gitleaks.
+`npm run check` runs every check, and fails if any of them fails: formatting, linting, types, a search for secrets, whether `plan.md` names every file changed in the app and its tests, and `npm test`. It takes about two minutes, and needs Google Chrome and gitleaks.
 
 - `npm run check:quick` leaves out the end-to-end tests and takes about 10 seconds. Use it as you work
 - `npm run format` fixes the formatting
