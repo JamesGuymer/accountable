@@ -12,6 +12,12 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to a
 - [x] Phase 8: the dashboard
 - [ ] Phase 9: finish. Everything is done except the owner's approval of the screens
 
+Dark mode is built on the `dark-mode` branch, following `docs/changes/dark-mode/plan.md`. Screenshots of the dashboard and the pipeline in both modes are beside the plan.
+
+- [x] Phase 1: the colors
+- [x] Phase 2: the toggle
+- [x] Phase 3: finish. The owner approved the look on December 29, 2026
+
 `npm run check` runs every check on the code: formatting, linting, types, secrets and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
 The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them. `docs/IMPROVE.md` says how to improve the harness before each merge.

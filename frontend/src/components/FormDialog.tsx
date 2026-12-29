@@ -17,7 +17,7 @@ export function FormDialog({ title, submitLabel, save, onSubmit, onClose, childr
   return (
     <Dialog.Root open onOpenChange={() => save.isPending || onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-10 bg-ink/45" />
+        <Dialog.Overlay className="fixed inset-0 z-10 bg-shade/45" />
         <Dialog.Content
           aria-describedby={undefined}
           onInteractOutside={(event) => event.preventDefault()}

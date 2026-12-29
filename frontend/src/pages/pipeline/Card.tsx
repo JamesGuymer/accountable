@@ -30,7 +30,7 @@ export function Card({ deal, index, largest }: Props) {
       ref={ref}
       role="group"
       aria-label={deal.organization_name ? `${deal.name}, ${deal.organization_name}` : deal.name}
-      className={`cursor-grab rounded-[9px] bg-white ${isDragging ? 'shadow-lg shadow-ink/20' : ''}`}
+      className={`cursor-grab rounded-[9px] bg-panel ${isDragging ? 'shadow-lg shadow-shade/20' : ''}`}
     >
       <div className="px-[11px] pt-3">
         <h3 className="text-[14.5px] leading-tight wrap-anywhere">

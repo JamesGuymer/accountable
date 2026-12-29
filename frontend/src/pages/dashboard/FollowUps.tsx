@@ -31,7 +31,7 @@ function Item({ followUp, today }: { followUp: FollowUp; today: string }) {
   const isToday = day === today
   return (
     <li
-      className={`grid grid-cols-[50px_minmax(0,1fr)_24px] gap-3 ${isToday ? '-mx-3 my-1.5 rounded-[10px] bg-green px-3 py-3.5' : 'py-[23px]'}`}
+      className={`grid grid-cols-[50px_minmax(0,1fr)_24px] gap-3 ${isToday ? '-mx-3 my-1.5 rounded-[10px] bg-green px-3 py-3.5 text-on-green' : 'py-[23px]'}`}
     >
       <DayBlock day={day} number={overdue ? 'text-alert-text' : ''} month={isToday ? '' : 'text-muted'} />
       <div className="wrap-anywhere">
@@ -47,7 +47,7 @@ function Item({ followUp, today }: { followUp: FollowUp; today: string }) {
         )}
       </div>
       <div className="mt-[3px]">
-        <DoneButton id={id} done={false} ring={isToday ? 'inset-ring-ink hover:inset-ring-ink' : undefined} />
+        <DoneButton id={id} done={false} ring={isToday ? 'inset-ring-on-green hover:inset-ring-on-green' : undefined} />
       </div>
     </li>
   )

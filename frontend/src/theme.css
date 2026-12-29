@@ -3,17 +3,27 @@
 @import '@fontsource/instrument-serif';
 @import '@fontsource-variable/jetbrains-mono';
 
-/* The brand's colors and fonts. */
+/* The brand's colors and fonts. A color with two values has light mode's first and dark mode's second. */
 @theme {
-  --color-page: #f0f4f5;
-  --color-ink: #073b4c;
-  --color-muted: #4f6b75;
-  --color-line: #dfe6e9;
+  --color-page: light-dark(#f0f4f5, #04232e);
+  --color-panel: light-dark(#ffffff, #000000);
+  --color-raised: light-dark(#ffffff, #073b4c);
+  --color-ink: light-dark(#073b4c, #cdd8db);
+  --color-on-ink: light-dark(#ffffff, #073b4c);
+  --color-muted: light-dark(#4f6b75, #8fa3ab);
+  --color-line: light-dark(#dfe6e9, #222f33);
+  --color-guide: light-dark(#c3d0d4, #4f6b75);
+  --color-circle: light-dark(#b7c6cb, #4f6b75);
+  --color-shade: light-dark(#073b4c, #000000);
   --color-green: #06d6a0;
+  --color-green-hover: #05c290;
+  --color-on-green: #073b4c;
   --color-cerulean: #118ab2;
   --color-alert: #ef476f;
-  --color-alert-text: #c01f4a;
-  --color-alert-tint: #fde4ea;
+  --color-alert-hover: #c01f4a;
+  --color-on-alert: #ffffff;
+  --color-alert-text: light-dark(#c01f4a, #f591a9);
+  --color-alert-tint: light-dark(#fde4ea, #611d2d);
   --font-sans: 'Instrument Sans Variable', sans-serif;
   --font-serif: 'Instrument Serif', serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
@@ -26,40 +36,54 @@
   --color-stage: var(--stage);
   --color-stage-tint: var(--stage-tint);
   --color-stage-text: var(--stage-text);
+  --color-on-stage: var(--stage-on);
 }
 
 [data-stage='new'] {
   --stage: #06d6a0;
-  --stage-tint: #d2f6eb;
-  --stage-text: #047a5c;
+  --stage-tint: light-dark(#d2f6eb, #023e2e);
+  --stage-text: light-dark(#047a5c, #6ae6c6);
+  --stage-on: #073b4c;
 }
 [data-stage='qualified'] {
   --stage: #ffc145;
-  --stage-tint: #ffeeca;
-  --stage-text: #8a5a00;
+  --stage-tint: light-dark(#ffeeca, #443312);
+  --stage-text: light-dark(#8a5a00, #ffda8f);
+  --stage-on: #073b4c;
 }
 [data-stage='proposal'] {
   --stage: #f78c6b;
-  --stage-tint: #fde2d9;
-  --stage-text: #b0431e;
+  --stage-tint: light-dark(#fde2d9, #4f2d22);
+  --stage-text: light-dark(#b0431e, #fabaa6);
+  --stage-on: #073b4c;
 }
 [data-stage='negotiation'] {
   --stage: #118ab2;
-  --stage-tint: #d0e8f0;
-  --stage-text: #0c6a89;
+  --stage-tint: light-dark(#d0e8f0, #073b4c);
+  --stage-text: light-dark(#0c6a89, #70b9d1);
+  --stage-on: #ffffff;
 }
 [data-stage='won'] {
-  --stage: #073b4c;
-  --stage-tint: #cdd8db;
-  --stage-text: #073b4c;
+  --stage: light-dark(#073b4c, #cdd8db);
+  --stage-tint: light-dark(#cdd8db, #3c4041);
+  --stage-text: light-dark(#073b4c, #cdd8db);
+  --stage-on: light-dark(#ffffff, #073b4c);
 }
 [data-stage='lost'] {
   --stage: #4f6b75;
-  --stage-tint: #dfe6e9;
-  --stage-text: #4f6b75;
+  --stage-tint: light-dark(#dfe6e9, #222f33);
+  --stage-text: light-dark(#4f6b75, #8fa3ab);
+  --stage-on: #ffffff;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  :root[data-mode='dark'] {
+    color-scheme: dark;
+  }
+
   body {
     min-width: 1240px;
     background: var(--color-page);
@@ -95,13 +119,22 @@
 
 @utility panel {
   border-radius: 14px;
-  background: white;
+  background: var(--color-panel);
   padding: 20px 22px;
 }
 
 @utility page-title {
   font-size: 32px;
   letter-spacing: -0.03em;
+}
+
+/* A link in the navigation, or the toggle below them. It needs the group class, which its icon follows. */
+@utility nav-item {
+  @apply grid justify-items-center gap-[5px] py-2.5 text-xs font-medium text-muted aria-[current]:font-semibold aria-[current]:text-ink;
+}
+
+@utility nav-icon {
+  @apply rounded-xl px-[15px] py-[9px] group-hover:bg-panel group-aria-[current]:bg-green group-aria-[current]:text-on-green;
 }
 
 @utility btn {
@@ -120,7 +153,7 @@
 }
 
 @utility btn-main {
-  @apply btn bg-green text-ink hover:not-disabled:bg-[#05c290];
+  @apply btn bg-green text-on-green hover:not-disabled:bg-green-hover;
 }
 
 @utility btn-quiet {
@@ -128,7 +161,7 @@
 }
 
 @utility btn-delete {
-  @apply btn bg-alert font-bold text-white hover:not-disabled:bg-alert-text;
+  @apply btn bg-alert font-bold text-on-alert hover:not-disabled:bg-alert-hover;
 }
 
 @utility btn-icon {
@@ -137,7 +170,7 @@
   color: var(--color-muted);
 
   &:hover {
-    background: white;
+    background: var(--color-panel);
     color: var(--color-ink);
   }
 }
@@ -151,7 +184,7 @@
   overflow-y: auto;
   translate: -50% -50%;
   border-radius: 16px;
-  background: white;
+  background: var(--color-raised);
   padding: 26px 28px;
 }
 
@@ -185,7 +218,7 @@
   border-radius: 8px;
   background: var(--color-ink);
   padding: 8px 11px;
-  color: white;
+  color: var(--color-on-ink);
   font-size: 13px;
   pointer-events: none;
 }

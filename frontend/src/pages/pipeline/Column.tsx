@@ -19,7 +19,7 @@ export function Column({ stage, deals, figures, largest, onAdd }: Props) {
   })
   return (
     <section ref={ref} aria-label={label(stage)} data-stage={stage} className="rounded-[14px] bg-stage-tint">
-      <div className={`rounded-t-[14px] bg-stage px-3.5 pt-3.5 pb-3 ${ON_DARK.includes(stage) ? 'text-white' : ''}`}>
+      <div className="rounded-t-[14px] bg-stage px-3.5 pt-3.5 pb-3 text-on-stage">
         <h2 className="text-[19px] font-bold">{label(stage)}</h2>
         <p className="num text-[25px] leading-[1.15] font-bold tracking-[-0.07em] wrap-anywhere">
           {money(figures.value)}
@@ -41,7 +41,7 @@ export function Column({ stage, deals, figures, largest, onAdd }: Props) {
           type="button"
           aria-label={`Add a deal in ${label(stage)}`}
           onClick={() => onAdd(stage)}
-          className="rounded-lg bg-white p-2 hover:bg-ink hover:text-white"
+          className="rounded-lg bg-panel p-2 hover:bg-ink hover:text-on-ink"
         >
           <Plus size={16} aria-hidden />
         </button>
@@ -55,5 +55,3 @@ export function Column({ stage, deals, figures, largest, onAdd }: Props) {
     </section>
   )
 }
-
-const ON_DARK: Stage[] = ['negotiation', 'won', 'lost']

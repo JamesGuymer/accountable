@@ -26,7 +26,7 @@ export function SelectField<Value extends string>({ label, value, options, onCha
           <Select.Content
             position="popper"
             sideOffset={4}
-            className="z-30 max-h-72 w-(--radix-select-trigger-width) overflow-hidden rounded-xl bg-white p-1 shadow-xl shadow-ink/25"
+            className="z-30 max-h-72 w-(--radix-select-trigger-width) overflow-hidden rounded-xl bg-raised p-1 shadow-xl shadow-shade/25"
           >
             <Select.Viewport>
               {options.map((option) => (

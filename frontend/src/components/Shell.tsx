@@ -1,5 +1,6 @@
 import { Building2, Handshake, LayoutDashboard, SquareKanban, Users } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { ModeToggle } from './ModeToggle'
 import { Notice } from './Notice'
 
 const SECTIONS = [
@@ -25,18 +26,14 @@ export function Shell() {
           </Link>
           <nav aria-label="Main" className="grid gap-1.5">
             {SECTIONS.map(({ name, to, icon: Icon }) => (
-              <NavLink
-                key={name}
-                to={to}
-                end={to === '/'}
-                className="group grid justify-items-center gap-[5px] py-2.5 text-xs font-medium text-muted aria-[current]:font-semibold aria-[current]:text-ink"
-              >
-                <span className="rounded-xl px-[15px] py-[9px] group-hover:bg-white group-aria-[current]:bg-green">
+              <NavLink key={name} to={to} end={to === '/'} className="group nav-item">
+                <span className="nav-icon">
                   <Icon size={20} strokeWidth={1.75} aria-hidden />
                 </span>
                 {name}
               </NavLink>
             ))}
+            <ModeToggle />
           </nav>
         </div>
       </header>

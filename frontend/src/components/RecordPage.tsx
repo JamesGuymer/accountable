@@ -19,11 +19,11 @@ export const RecordPage = ({ name, badge, details, onEdit, onDelete, aside, chil
     <div className="mb-[22px] flex items-center gap-3">
       <h1 className="page-title wrap-anywhere">{name}</h1>
       {badge}
-      <button type="button" onClick={onEdit} className="btn ml-auto bg-white hover:bg-line">
+      <button type="button" onClick={onEdit} className="btn ml-auto bg-panel hover:bg-line">
         <Pencil size={15} aria-hidden />
         Edit
       </button>
-      <button type="button" onClick={onDelete} className="btn bg-white hover:bg-line hover:text-alert-text">
+      <button type="button" onClick={onDelete} className="btn bg-panel hover:bg-line hover:text-alert-text">
         <Trash2 size={15} aria-hidden />
         Delete
       </button>

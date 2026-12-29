@@ -32,7 +32,7 @@ export const MonthlyCharts = ({ months }: { months: Month[] }) => (
         fill="var(--color-ink)"
         fillOpacity={0.1}
         isAnimationActive={false}
-        activeDot={{ r: 5, fill: 'var(--color-ink)' }}
+        activeDot={{ r: 5, fill: 'var(--color-ink)', stroke: 'var(--color-panel)' }}
         dot={({ cx, cy, index, payload }) => (
           <g key={index}>{index === months.length - 1 && <LastPoint x={cx!} y={cy!} month={payload} />}</g>
         )}
@@ -70,7 +70,7 @@ export const MonthlyCharts = ({ months }: { months: Month[] }) => (
 
 const LastPoint = ({ x, y, month }: { x: number; y: number; month: Month }) => (
   <>
-    <circle cx={x} cy={y} r={6} fill="var(--color-ink)" stroke="white" strokeWidth={2} />
+    <circle cx={x} cy={y} r={6} fill="var(--color-ink)" stroke="var(--color-panel)" strokeWidth={2} />
     <text x={x - 14} y={y - 6} textAnchor="end" style={FIGURE}>
       {money(month.revenue)}
     </text>

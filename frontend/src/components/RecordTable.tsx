@@ -89,7 +89,7 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
       <div className="mb-[22px] flex items-center gap-3">
         <h1 className="page-title mr-auto">{title}</h1>
         {filter?.control}
-        <label className="flex w-72 items-center gap-2 rounded-[10px] bg-white px-3 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cerulean">
+        <label className="flex w-72 items-center gap-2 rounded-[10px] bg-panel px-3 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cerulean">
           <Search size={16} aria-hidden />
           <input
             type="search"

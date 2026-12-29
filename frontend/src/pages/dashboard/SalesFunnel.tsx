@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Funnel, FunnelChart, Tooltip } from 'recharts'
-import type { Dashboard, Stage } from '../../api/types'
+import type { Dashboard } from '../../api/types'
 import { EmptyState } from '../../components/EmptyState'
 import { Panel } from '../../components/Panel'
 import { compactMoney, money } from '../../lib/money'
@@ -11,7 +11,6 @@ import { bandPath, halfWidths, labelFits } from './funnelShape'
 type Step = Dashboard['funnel'][number] & { place: number }
 
 const [BAND, GAP, SHARES] = [60, 3, 118]
-const LIGHT_TEXT: Stage[] = ['negotiation', 'won']
 
 /** The value of the deals that reached each stage, and the share of it that moved on. */
 export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
@@ -64,7 +63,7 @@ function Band({ step: { stage, value, moved_on, place }, top, values, left, widt
   const text = {
     x: inside ? center : center + widest + 10,
     textAnchor: inside ? ('middle' as const) : ('start' as const),
-    className: inside && LIGHT_TEXT.includes(stage) ? 'fill-white' : 'fill-ink',
+    className: inside ? 'fill-on-stage' : 'fill-ink',
   }
   return (
     <g data-stage={stage}>
@@ -90,7 +89,7 @@ function Band({ step: { stage, value, moved_on, place }, top, values, left, widt
 /** A thin line from the join below a band to the share that moved on. */
 const Share = ({ percentage, from, to, y }: { percentage: number; from: number; to: number; y: number }) => (
   <>
-    <line x1={from} x2={to} y1={y} y2={y} stroke="#c3d0d4" />
+    <line x1={from} x2={to} y1={y} y2={y} stroke="var(--color-guide)" />
     <text x={to + 8} y={y + 4.5} fontSize={13} fontWeight={500} className="fill-muted">
       <tspan fontSize={14} fontWeight={600} fontFamily="var(--font-mono)" className="fill-ink">
         {percentage}%

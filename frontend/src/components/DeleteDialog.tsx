@@ -20,7 +20,7 @@ export function DeleteDialog({ kind, id, name, consequences, onClose, onDeleted 
   return (
     <AlertDialog.Root open onOpenChange={() => remove.isPending || onClose()}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-10 bg-ink/45" />
+        <AlertDialog.Overlay className="fixed inset-0 z-10 bg-shade/45" />
         <AlertDialog.Content className="dialog w-[460px]">
           <AlertDialog.Title className="text-xl wrap-anywhere">Delete {name}?</AlertDialog.Title>
           <AlertDialog.Description className="mt-2 mb-6 text-[15px]">{consequences}</AlertDialog.Description>

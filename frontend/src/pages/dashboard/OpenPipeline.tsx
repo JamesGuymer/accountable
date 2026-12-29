@@ -21,13 +21,13 @@ export function OpenPipeline({ pipeline }: { pipeline: Row[] }) {
 }
 
 const Key = () => (
-  <p className="flex gap-4 text-[13px] text-muted">
+  <p data-stage="won" className="flex gap-4 text-[13px] text-muted">
     <span className="flex items-center gap-1.5">
-      <i className="size-2.5 rounded-[3px] bg-ink" />
+      <i className="size-2.5 rounded-[3px] bg-stage" />
       Expected revenue
     </span>
     <span className="flex items-center gap-1.5">
-      <i className="size-2.5 rounded-[3px] bg-[#cdd8db]" />
+      <i className="size-2.5 rounded-[3px] bg-stage-tint" />
       Total value
     </span>
   </p>

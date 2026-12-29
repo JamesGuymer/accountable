@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <script>
+      // Runs before anything is drawn, so a page in dark mode never shows light mode first.
+      document.documentElement.dataset.mode = localStorage.getItem('accountable-mode') === 'dark' ? 'dark' : 'light'
+    </script>
+    <link rel="stylesheet" href="/src/theme.css" />
   </head>
   <body>
     <div id="root"></div>
