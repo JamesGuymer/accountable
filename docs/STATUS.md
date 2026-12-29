@@ -16,6 +16,12 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to a
 
 The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 
+## Known library bug
+
+On a slow computer, a dragged card could stay in the column before the one where the pointer stopped, because dnd-kit ignores a move made while the board is being redrawn ([issue 2198](https://github.com/clauderic/dnd-kit/issues/2198)). It made a CI run fail. `frontend/src/pages/pipeline/CatchUp.ts` works around it, and can go once the library is fixed.
+
+- [ ] A card let go during the redraw itself, before it has caught up with the pointer, can still land in an earlier column
+
 ## Review findings
 
 ### First review

@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import type { Move, Stage } from '../../api/types'
 import { STAGES } from '../../lib/stages'
 import { beforeId, type Columns, totals } from './boardState'
+import { CatchUp } from './CatchUp'
 import { Column } from './Column'
 
 type Order = Record<Stage, number[]>
@@ -49,6 +50,7 @@ export function Board({ columns, onMove, onAdd }: Props) {
   return (
     <DragDropProvider
       sensors={SENSORS}
+      plugins={(defaults) => [...defaults, CatchUp]}
       onDragStart={() => {
         newest.current = saved
         setDragged({ order: saved, droppedOn: null })

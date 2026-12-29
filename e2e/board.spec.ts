@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import type { ContactRow, DealRow } from '../frontend/src/api/types'
 import { shortDate } from '../frontend/src/lib/dates'
 import { expect, test } from './fixtures'
@@ -12,6 +12,12 @@ const openBoard = async (page: Page) => {
   await expect(cards(page, 'New').first()).toBeVisible()
 }
 const figure = (page: Page, name: string) => page.locator('dl div').filter({ hasText: name }).locator('dd')
+const slowDown = async (page: Page) =>
+  (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 10 })
+const middleOf = async (one: Locator) => {
+  const { x, y, width, height } = (await one.boundingBox())!
+  return { x: x + width / 2, y: y + height / 2 }
+}
 const labelOf = (deal: DealRow) => `${deal.name}, ${deal.organization_name}`
 
 test.beforeEach(({ page }) => openBoard(page))
@@ -40,6 +46,21 @@ test('a card can be dropped in an empty column', async ({ page }) => {
   await expect(column(page, 'Lost').getByText('No deals')).toBeVisible()
   await refreshAfter(page, () => drag(page, card(page, name), column(page, 'Lost')))
   expect(await cardNames(page, 'Lost')).toEqual([name])
+})
+
+test('a card follows the pointer to where it stops, even on a slow computer', async ({ page }) => {
+  // The pointer can reach a column while the card is still being drawn in the one before.
+  await slowDown(page)
+  const [name] = await cardNames(page, 'New')
+  const from = await middleOf(card(page, name))
+  const past = await middleOf(cards(page, 'Won').first())
+  const to = await middleOf(cards(page, 'Lost').first())
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 6, from.y + 6)
+  await page.mouse.move(past.x, past.y)
+  await page.mouse.move(to.x, to.y)
+  await expect.poll(() => cardNames(page, 'Lost')).toContain(name)
 })
 
 test('a card can be dropped higher and lower in its own column', async ({ page }) => {
@@ -210,7 +231,7 @@ test.describe('when a move cannot be saved', () => {
 
   test('the card goes back even on a slow computer', async ({ page }) => {
     // The failure can arrive before the board has finished the drop.
-    await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 10 })
+    await slowDown(page)
     await page.route('**/move', (route) => route.fulfill({ status: 500 }))
     const before = await cardNames(page, 'New')
     await drag(page, card(page, before[0]), cards(page, 'Proposal').first(), { x: 0.5, y: 0.2 })
