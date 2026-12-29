@@ -21,11 +21,17 @@ const options = (env: typeof testEnv) => ({ cwd: root, env: { ...process.env, ..
 /** Puts the sample data back. Like `startApp`, it goes through a shell, as Windows can't start npm without one. */
 export const resetData = (env = testEnv) => execSync('npm run seed', options(env))
 
+/** Tries both of this computer's own addresses, because Node can look for localhost on one and Vite use the other. */
+const answers = (port: string) =>
+  Promise.any(['127.0.0.1', '[::1]'].map((host) => fetch(`http://${host}:${port}/api/dashboard`))).then(
+    (response) => response.ok,
+    () => false,
+  )
+
 /** Starts another copy of the app, as `npm run dev` does, and waits until it answers. */
 export async function startApp(env: typeof testEnv) {
   const app = spawn('npm run dev', { ...options(env), shell: true })
-  const url = `http://localhost:${env.ACCOUNTABLE_WEB_PORT}/api/dashboard`
-  while (app.exitCode === null && !(await fetch(url).catch(() => null))?.ok) await wait(200)
+  while (app.exitCode === null && !(await answers(env.ACCOUNTABLE_WEB_PORT))) await wait(200)
   if (app.exitCode !== null) throw new Error(`The app stopped with code ${app.exitCode}`)
   return app
 }

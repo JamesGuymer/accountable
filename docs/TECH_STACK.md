@@ -44,4 +44,6 @@ Hooks run some of them automatically:
 
 The two for Claude Code are in `.claude/hooks/`, and are turned on in `.claude/settings.json`.
 
+GitHub Actions runs all of them on Linux after every push to any branch, set in `.github/workflows/ci.yml`. gitleaks runs first, so a leaked secret fails the run straight away. If a check fails, the run keeps Playwright's HTML report, when there is one, as `playwright-report`. The workflow uses no secrets.
+
 typescript-eslint doesn't support TypeScript 7 yet. So, as Microsoft recommends, the `typescript` package is TypeScript 6 for ESLint to use, and `@typescript/native` is TypeScript 7, which provides `tsc`.

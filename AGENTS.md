@@ -27,4 +27,6 @@ Hooks run some of this for you:
 - When Claude Code finishes a turn, it runs `npm run check:quick`. A failure is sent back once for you to fix
 - Claude Code can't edit `.env`. Tell the user what to change instead
 
+GitHub Actions runs `npm run check` on Linux after every push, from `.github/workflows/ci.yml`.
+
 Run `npm run check` before you call a piece of work finished, and fix any failure at its root cause. Never skip or weaken a test or a rule to make it pass. If a rule doesn't suit the project, ask first.
