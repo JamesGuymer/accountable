@@ -14,7 +14,7 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has to a
 
 `npm run check` runs every check on the code: formatting, linting, types, secrets and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
-The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
+The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them. `docs/IMPROVE.md` says how to improve the harness before each merge.
 
 ## Known library bug
 

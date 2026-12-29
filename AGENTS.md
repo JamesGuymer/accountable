@@ -13,6 +13,8 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Checks
 
 `npm run check` runs every check, and fails if any of them fails: formatting, linting, types, a search for secrets, and `npm test`. It takes about two minutes, and needs Google Chrome and gitleaks.
