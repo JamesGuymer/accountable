@@ -18,7 +18,11 @@ Dark mode is built on the `dark-mode` branch, following `docs/changes/dark-mode/
 - [x] Phase 2: the toggle
 - [x] Phase 3: finish. The owner approved the look on December 29, 2026
 
-Sign-in, search and the user menu are designed on the `multi-user` branch, from `docs/changes/multi-user/intent.md`. The spec already describes the product with them, and none of it is built yet.
+Sign-in, search and the user menu are designed on the `multi-user` branch, from `docs/changes/multi-user/intent.md`. The spec already describes the product with them. `docs/changes/multi-user/plan.md` says how to build them, and none of it is built yet.
+
+- [ ] Phase 1: sign-in and the database
+- [ ] Phase 2: search
+- [ ] Phase 3: the user menu
 
 `npm run check` runs every check on the code: formatting, linting, types, secrets, the plan's list of files and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
