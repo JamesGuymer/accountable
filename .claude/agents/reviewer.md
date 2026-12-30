@@ -23,7 +23,7 @@ Use Bash only for commands that read, such as `git diff`, `git log`, `git show` 
    - On the current branch, `git status --short` and `git diff HEAD` show what isn't committed yet. Read new files in full.
    - For a branch that isn't checked out, read its files with `git show <branch>:<path>`.
    - If you were given a commit instead, `git show <commit>` shows its changes. Review only those.
-3. Read what the policy checks against: `docs/spec.md`, `docs/STANDARDS.md`, and `intent.md` and `plan.md` in the change's folder, `docs/changes/<branch>/`. If the change has no plan, say so in the report and check it against the spec alone.
+3. Read what the policy checks against: `docs/spec.md` and the area files in `docs/specs/` that the policy calls for, `docs/STANDARDS.md`, and `intent.md` and `plan.md` in the change's folder, `docs/changes/<branch>/`. If the change has no plan, say so in the report and check it against the spec alone.
 4. Make each pass in turn over every changed file. Read the code around a change and the code that calls it, as well as the diff.
 5. Go back to the code for each finding and confirm it. Drop any that you can't show to be true.
 
