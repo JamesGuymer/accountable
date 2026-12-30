@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built, following `docs/changes/mvp/plan.md`. Its owner still has approved the finished screens (criterion 7 in `docs/changes/mvp/intent.md`).
+The MVP is built, following `docs/changes/mvp/plan.md`. Its owner has approved the finished screens (criterion 7 in `docs/changes/mvp/intent.md`).
 
 - [x] Phase 1: an empty app that starts and tests itself
 - [x] Phase 2: try the drag and drop
@@ -21,6 +21,8 @@ Dark mode is built on the `dark-mode` branch, following `docs/changes/dark-mode/
 `npm run check` runs every check on the code: formatting, linting, types, secrets, the plan's list of files and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
 The docs are ready for further changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them. `docs/IMPROVE.md` says how to improve the harness before each merge.
+
+Claude Code has two subagents, in `.claude/agents/`. `reviewer` reviews a branch with `docs/REVIEW.md`, and `ui-check` checks the running app in the browser against the brand and the spec. Both only report what they find, and a hook stops `reviewer` from running any shell command that isn't for reading.
 
 ## Known library bug
 
@@ -84,6 +86,14 @@ Important: none.
 Nits:
 
 - [x] `docs/changes/dark-mode/plan.md` didn't mention the new port, or list `vite.config.ts`. The MVP's plan had gone out of date in the same way, so `npm run check` now looks for changed files that the plan doesn't name
+
+### Subagents
+
+From trying `reviewer` on the commit "Deploy: harness improved", on December 29, 2026.
+
+Important:
+
+- [x] The check on the plan's list of files passed a file that the plan didn't name, if its name was an ordinary word in the text: "dark mode" counted as `mode.ts`. It now looks only for file names in backticks
 
 ## Set up once, online
 

@@ -35,15 +35,16 @@ The checks are:
 3. A cyclomatic complexity of at most 15 for each function, in both
 4. tsc for the types in the frontend and the end-to-end tests, and ty for the backend's
 5. gitleaks for secrets, in every commit and in the files on disk. Only a git-ignored `.env` may hold them
-6. `scripts/check-plan.mjs`, for files changed in `backend/`, `frontend/` or `e2e/` that the branch's `plan.md` doesn't name. It passes on a branch with no plan
+6. `scripts/check-plan.mjs`, for files changed in `backend/`, `frontend/` or `e2e/` that the branch's `plan.md` doesn't name in backticks. It passes on a branch with no plan
 
 Hooks run some of them automatically:
 
 - Before each commit, lefthook formats the staged files, then runs the linting, types and gitleaks, set in `lefthook.yml`. `npm install` sets up the git hook, through the `prepare` script, because npm 12 blocks lefthook's own install script
 - When Claude Code finishes a turn, it runs `npm run check:quick` and is sent any failure to fix, once
 - Claude Code is stopped from editing `.env`. This covers its file tools and shell commands that name the file, but not a script that opens it
+- The `reviewer` subagent can run only shell commands that read, such as `git diff` and `grep`
 
-The two for Claude Code are in `.claude/hooks/`, and are turned on in `.claude/settings.json`.
+The three for Claude Code are in `.claude/hooks/`. The reviewer's is turned on in `.claude/agents/reviewer.md`, and the other two in `.claude/settings.json`.
 
 GitHub Actions runs all of them on Linux after every push to any branch, set in `.github/workflows/ci.yml`. Only the plan check is skipped there, because it compares the branch with `main`, and GitHub's `main` can be behind. gitleaks runs first, so a leaked secret fails the run straight away. If a check fails, the run keeps Playwright's HTML report, when there is one, as `playwright-report`. The workflow uses no secrets.
 
