@@ -132,7 +132,7 @@ This runs every check, including the tests, and ends with a table of what passed
 
 Each commit formats the staged files and runs the checks that need no tests, which takes about two seconds. `npm install` sets this up, so run it again in a copy of the repo from before the hooks.
 
-GitHub runs `npm run check` after every push, once workflows are enabled in the repo's **Actions** tab. If an end-to-end test fails there, download `playwright-report` from the run's page and unzip it, then open it with `npx playwright show-report <folder>`.
+GitHub runs `npm run check:quick` after every push, once workflows are enabled in the repo's **Actions** tab. It leaves out the browser tests, so run `npm run check` on your computer before you push.
 
 ## Test
 

@@ -39,13 +39,5 @@ jobs:
           npm ci
           uv sync --locked
 
-      - name: Run every check
-        run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore # A failure before the end-to-end tests leaves no report
+      - name: Run every check but the end-to-end tests
+        run: npm run check:quick

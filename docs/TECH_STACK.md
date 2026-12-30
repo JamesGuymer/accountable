@@ -46,6 +46,6 @@ Hooks run some of them automatically:
 
 The three for Claude Code are in `.claude/hooks/`. The reviewer's is turned on in `.claude/agents/reviewer.md`, and the other two in `.claude/settings.json`.
 
-GitHub Actions runs all of them on Linux after every push to any branch, set in `.github/workflows/ci.yml`. Only the plan check is skipped there, because it compares the branch with `main`, and GitHub's `main` can be behind. gitleaks runs first, so a leaked secret fails the run straight away. If a check fails, the run keeps Playwright's HTML report, when there is one, as `playwright-report`. The workflow uses no secrets.
+GitHub Actions runs `npm run check:quick` on Linux after every push to any branch, set in `.github/workflows/ci.yml`. The end-to-end tests are left out because they take up most of the time, so they run only on your computer, in `npm run check`. The plan check is skipped there too, because it compares the branch with `main`, and GitHub's `main` can be behind. gitleaks runs first, so a leaked secret fails the run straight away. The workflow uses no secrets.
 
 typescript-eslint doesn't support TypeScript 7 yet. So, as Microsoft recommends, the `typescript` package is TypeScript 6 for ESLint to use, and `@typescript/native` is TypeScript 7, which provides `tsc`.

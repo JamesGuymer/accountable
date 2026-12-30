@@ -18,8 +18,11 @@ export const testEnv = {
 
 const options = (env: typeof testEnv) => ({ cwd: root, env: { ...process.env, ...env }, stdio: 'ignore' }) as const
 
-/** Puts the sample data back. Like `startApp`, it goes through a shell, as Windows can't start npm without one. */
-export const resetData = (env = testEnv) => execSync('npm run seed', options(env))
+/**
+ * Puts the sample data back, and shows what the command printed if it fails. Like `startApp`, it goes through a shell,
+ * as Windows can't start npm without one.
+ */
+export const resetData = (env = testEnv) => execSync('npm run seed', { ...options(env), stdio: 'pipe' })
 
 /** Tries both of this computer's own addresses, because Node can look for localhost on one and Vite use the other. */
 const answers = (port: string) =>
