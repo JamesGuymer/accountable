@@ -26,6 +26,7 @@ Part of the spec. `docs/spec.md` has the summary of the whole product and the in
 - `PAGE-5` Every linked record shown can be clicked to open it.
 - `PAGE-6` A page's lists of contacts and deals each have an Add button, which opens the form with this record already chosen.
 - `PAGE-7` A detail with nothing in it reads "Not set".
+- `PAGE-8` Every page's details end with who added the record and who last changed it. `accounts.md` has the rules (`WHO-1` to `WHO-7`).
 
 ## Adding and editing
 
@@ -40,7 +41,7 @@ Part of the spec. `docs/spec.md` has the summary of the whole product and the in
 - `EDIT-6` Choosing a deal's main contact fills in their organization if the deal has none. The two can differ: an organization that was filled in follows a change of contact, and one chosen by hand stays.
 - `EDIT-7` Duplicate names and emails are allowed. Where a contact is chosen from a list, their organization is shown beside their name to tell them apart.
 - `EDIT-8` Spaces around text are removed, and required text can't be only spaces.
-- `EDIT-9` An edit saves only the fields that were changed, so a form opened a while ago can't undo a change made in another window.
+- `EDIT-9` An edit saves only the fields that were changed, so a form opened a while ago can't undo a change made in another window or by another person.
 - `EDIT-10` Clicking outside an open form does nothing, so typing isn't lost. Escape and Cancel close it.
 - `EDIT-11` The deal form shows the chosen stage's probability at once, with an expected close date for an open stage or a closing date for Won or Lost. Going back to the deal's own stage before saving brings back its own probability and closing date.
 - `EDIT-12` A website opens in a new tab, and can be typed without `https://`. Only web addresses become links.

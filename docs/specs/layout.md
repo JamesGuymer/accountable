@@ -2,7 +2,7 @@
 
 Part of the spec. `docs/spec.md` has the summary of the whole product and the index of the area files.
 
-`LAY-1` `docs/mockups/4-day-book-board.html` shows the dashboard and the pipeline as designed, with a screenshot of each beside it, in light mode only. If it and the spec disagree, the spec wins. Mockups 1 to 3 are kept only as a record.
+`LAY-1` `docs/mockups/4-day-book-board.html` shows the dashboard and the pipeline as designed, with a screenshot of each beside it, in light mode only. It was made before the top bar. If it and the spec disagree, the spec wins. Mockups 1 to 3 are kept only as a record.
 
 - `LAY-2` **Navigation** runs down the left side, with an icon above each name. The current section's icon is on Sea Green.
 - `LAY-3` **The dashboard's heading** is today's date. Beside it, a line in Instrument Serif says how many follow-ups are overdue and due today, such as "Three follow-ups are overdue and one is due today." It leaves out whichever there are none of, and says so if there are neither. Numbers are words up to nine.
@@ -21,4 +21,8 @@ Part of the spec. `docs/spec.md` has the summary of the whole product and the in
 - `LAY-16` **In windows narrower than 1400 pixels,** the headline figures sit two by two.
 - `LAY-17` **Pointing at** a chart, a pipeline bar, a funnel band or a card's block shows its figures.
 - `LAY-18` **A record's page** has its details on the left, and its timeline or linked records on the right. A contact's deals are under their details.
-- `LAY-19` **The toggle for light and dark mode** is in the navigation, below Pipeline and in the same style as the links. It shows the mode it switches to: a moon and "Dark" in light mode, and a sun and "Light" in dark mode.
+- `LAY-20` **The top bar** runs across the top of every page, beside the navigation and above the page's heading. The search box is at its left, 420 pixels wide, and the initials button is at its right.
+- `LAY-21` **The search results** open under the box, at its width, over the page. Each result is one line, with its name on the left and its detail on the right.
+- `LAY-22` **The user menu** opens under the initials button, in line with its right edge. From the top it has the name and email, Theme with its three choices, then Sign out. Space separates the three parts, not lines.
+- `LAY-23` **The sign-in screen** has no navigation and no top bar. Its panel is 400 pixels wide, in the middle of the window, and holds the name and its line, Email, Password and Sign in. In the local copy, the made-up teammates are listed under the button.
+- `LAY-24` **Added by and Last changed by** are the last two details on a record's page. Who added an activity follows its date in a timeline, and its time in recent activity.
