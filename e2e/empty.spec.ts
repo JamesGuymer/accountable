@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { choose, load, submit } from './forms'
+import { choose, load, send, submit } from './forms'
 
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name })
 const add = (page: Page, name: string) => page.locator('main').getByRole('button', { name })
 
 test.beforeEach(async ({ page }) => {
   for (const kind of ['organizations', 'contacts', 'deals']) {
-    for (const { id } of await load<{ id: number }[]>(page, kind)) await page.request.delete(`/api/${kind}/${id}`)
+    for (const { id } of await load<{ id: number }[]>(page, kind)) await send(page, 'DELETE', `${kind}/${id}`)
   }
 })
 

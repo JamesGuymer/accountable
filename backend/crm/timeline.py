@@ -5,11 +5,13 @@ from datetime import datetime
 from sqlalchemy import Connection, Row, select
 
 from backend.crm.tables import activities, contacts, deals, stage_changes
+from backend.people import with_names
 
-ACTIVITIES = (
+ACTIVITIES = with_names(
     select(activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name"))
     .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-    .outerjoin(deals, activities.c.deal_id == deals.c.id)
+    .outerjoin(deals, activities.c.deal_id == deals.c.id),
+    activities,
 )
 STAGE_CHANGES = select(stage_changes, deals.c.name.label("deal_name")).join(deals)
 
@@ -29,6 +31,8 @@ def activity_entry(row: Row) -> dict:
         "done": row.done,
         "contact": linked(row.contact_id, row.contact_name),
         "deal": linked(row.deal_id, row.deal_name),
+        "added_by_name": row.added_by_name,
+        "changed_by_name": row.changed_by_name,
     }
 
 

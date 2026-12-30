@@ -1,0 +1,26 @@
+# Render builds and runs Accountable from this file. It holds no secrets:
+# Render asks for the three settings when the Blueprint is first set up.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # The nearest to the Supabase project, which is in Ireland. It can't be changed later.
+    region: frankfurt
+    # A push to main is deployed once its CI run has passed.
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev --ignore-scripts && npm run build -w frontend && uv sync --locked --no-dev
+    startCommand: uv run --no-sync uvicorn --factory backend.app:create_shared_app --host 0.0.0.0 --port $PORT
+    # With no health check path, Render only looks for the open port. A check would arrive under another host name.
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.15
+      # Render's clock is on UTC, and "today" is the team's date.
+      - key: TZ
+        value: Europe/London
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

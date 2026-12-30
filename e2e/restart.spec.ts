@@ -1,11 +1,14 @@
 import { existsSync } from 'node:fs'
-import { copy, resetData, startApp, stopApp } from './app'
+import { copy, resetData, startApp, stopApp, testEnv } from './app'
 import { expect, test } from './fixtures'
-import { submit } from './forms'
+import { signInAs, submit } from './forms'
 
-test('the app fills a new database, keeps changes when it restarts, and can be reset', async ({ page }) => {
+test('the app fills a new database, keeps changes and the session when it restarts, and can be reset', async ({
+  page,
+}) => {
   test.setTimeout(60_000)
   const env = {
+    ...testEnv,
     ACCOUNTABLE_DB: test.info().outputPath('restart.db'),
     UVICORN_PORT: String(8150 + copy),
     ACCOUNTABLE_WEB_PORT: String(5323 + copy),
@@ -18,6 +21,7 @@ test('the app fills a new database, keeps changes when it restarts, and can be r
   let app = await startApp(env)
   try {
     await page.goto(organizations)
+    await signInAs(page, 'Alex Rivera')
     await expect(page.locator('tbody tr')).toHaveCount(25)
     await page.getByRole('button', { name: 'Edit Ashby Theatre' }).click()
     await page.getByLabel('Name').fill('Ashby Playhouse')

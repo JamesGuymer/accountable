@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test'
-import { copy, root, testEnv } from './app'
+import { copy, root, signedInStorage, testEnv } from './app'
 
 const url = `http://localhost:${testEnv.ACCOUNTABLE_WEB_PORT}`
 
@@ -17,6 +17,11 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',
   },
+  // Alex Rivera signs in once, through the form, and every other test starts from the storage that leaves.
+  projects: [
+    { name: 'sign in', testMatch: 'signin.setup.ts' },
+    { name: 'signed in', dependencies: ['sign in'], use: { storageState: signedInStorage } },
+  ],
   webServer: {
     command: 'npm run dev',
     cwd: root,

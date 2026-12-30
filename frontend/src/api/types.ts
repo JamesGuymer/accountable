@@ -3,7 +3,10 @@ export type Stage = 'new' | 'qualified' | 'proposal' | 'negotiation' | 'won' | '
 export type Status = 'lead' | 'qualified' | 'customer'
 export type ActivityType = 'note' | 'call' | 'email'
 
-export type OrganizationRow = {
+/** Who added a record and who last changed it: a display name or an email, or null for the sample data. */
+type WithNames = { added_by_name: string | null; changed_by_name: string | null }
+
+export type OrganizationRow = WithNames & {
   id: number
   name: string
   website: string | null
@@ -14,7 +17,7 @@ export type OrganizationRow = {
   open_deal_count: number
 }
 
-export type ContactRow = {
+export type ContactRow = WithNames & {
   id: number
   name: string
   email: string | null
@@ -27,7 +30,7 @@ export type ContactRow = {
   activity_count: number
 }
 
-export type DealRow = {
+export type DealRow = WithNames & {
   id: number
   name: string
   organization_id: number | null
@@ -49,7 +52,8 @@ export type ContactDetail = ContactRow & { deals: DealRow[] }
 
 export type Linked = { id: number; name: string }
 
-export type TimelineEntry = {
+/** A stage change has nobody's name. */
+export type TimelineEntry = WithNames & {
   kind: 'activity' | 'stage_change'
   id: number
   moment: string

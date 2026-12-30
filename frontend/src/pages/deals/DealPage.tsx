@@ -40,6 +40,8 @@ export function DealPage() {
         ),
         'Main contact': deal.contact_id && <RecordLink kind="contacts" id={deal.contact_id} name={deal.contact_name} />,
       }}
+      addedBy={deal.added_by_name}
+      changedBy={deal.changed_by_name}
       onEdit={() => setOpen('edit')}
       onDelete={() => setOpen('delete')}
     >

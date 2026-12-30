@@ -1,6 +1,7 @@
 from sqlalchemy import Boolean, CheckConstraint, Column, Date, ForeignKey, Integer, String, Table
 
 from backend.db import Moment, metadata
+from backend.people import who_changed
 
 
 def link(name: str, target: str, ondelete: str, **options) -> Column:
@@ -16,6 +17,7 @@ organizations = Table(
     Column("industry", String),
     Column("notes", String),
     Column("created_at", Moment, nullable=False),
+    *who_changed(),
 )
 
 contacts = Table(
@@ -29,6 +31,7 @@ contacts = Table(
     Column("status", String, nullable=False),
     link("organization_id", "organizations", "SET NULL"),
     Column("created_at", Moment, nullable=False),
+    *who_changed(),
 )
 
 deals = Table(
@@ -45,6 +48,7 @@ deals = Table(
     Column("closed_on", Date),
     Column("position", Integer, nullable=False),
     Column("created_at", Moment, nullable=False),
+    *who_changed(),
 )
 
 activities = Table(
@@ -58,6 +62,7 @@ activities = Table(
     Column("happened_at", Moment, nullable=False),
     Column("follow_up_on", Date),
     Column("done", Boolean, nullable=False, default=False),
+    *who_changed(),
     CheckConstraint("(contact_id IS NULL) != (deal_id IS NULL)", name="one_contact_or_deal"),
 )
 

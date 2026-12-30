@@ -8,9 +8,26 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import URL, Connection, DateTime, Engine, MetaData, Table, TypeDecorator, create_engine, event, insert
+from sqlalchemy import (
+    URL,
+    Connection,
+    DateTime,
+    Engine,
+    MetaData,
+    Table,
+    TypeDecorator,
+    create_engine,
+    event,
+    func,
+    insert,
+    make_url,
+    select,
+)
 
 metadata = MetaData()
+
+# The number every save locks in Postgres. Any number does, as long as all saves use the same one.
+SAVING = 5300
 
 
 class Moment(TypeDecorator):
@@ -44,6 +61,20 @@ def open_engine(path: Path) -> Engine:
         """A save waits its turn before it reads anything. SQLite refuses one that has read and finds another writing."""
         saving = connection.get_execution_options().get("saving", False)
         connection.exec_driver_sql("BEGIN IMMEDIATE" if saving else "BEGIN")
+
+    return engine
+
+
+def open_postgres(url: str) -> Engine:
+    """The shared database. Supabase's pooler allows a few connections, and drops ones left idle."""
+    with_psycopg = make_url(url).set(drivername="postgresql+psycopg")
+    engine = create_engine(with_psycopg, pool_size=5, max_overflow=0, pool_pre_ping=True)
+
+    @event.listens_for(engine, "begin")
+    def wait_for_turn(connection: Connection) -> None:
+        """A save holds the lock until its transaction ends, so saves by several people take turns."""
+        if connection.get_execution_options().get("saving", False):
+            connection.execute(select(func.pg_advisory_xact_lock(SAVING)))
 
     return engine
 

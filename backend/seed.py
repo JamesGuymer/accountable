@@ -1,15 +1,21 @@
 """The sample data, dated from the day it's loaded, and the command that resets the database to it."""
 
+import os
 from collections import Counter
+from collections.abc import Mapping
 from datetime import date, datetime, time, timedelta
 from itertools import pairwise
 from typing import NamedTuple
 
-from sqlalchemy import Connection, Engine, insert, inspect
+from sqlalchemy import Connection, Engine, delete, func, insert, inspect, select
 
 from backend.crm.stages import OPEN_STAGES, PROBABILITY, Stage
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
-from backend.db import current_time, database_path, metadata, open_engine
+from backend.db import current_time, database_path, open_engine, open_postgres
+from backend.migrations import migrate
+
+# In the order they can be emptied: what links to a table comes before it.
+RECORDS = [stage_changes, activities, deals, contacts, organizations]
 
 
 class Sale(NamedTuple):
@@ -362,22 +368,48 @@ def fill(connection: Connection, now: datetime) -> None:
     connection.execute(insert(activities), activity_rows(now, people, sales))
 
 
-def prepare(engine: Engine, now: datetime) -> None:
-    """Creates and fills the tables of a new database. One that has its tables is left alone."""
+def move_id_counters(connection: Connection) -> None:
+    """The sample data gives its own ids, which Postgres's counters don't see. SQLite counts from the highest id."""
+    if connection.dialect.name != "postgresql":
+        return
+    for table in RECORDS:
+        counter = func.pg_get_serial_sequence(table.name, "id")
+        highest_id = select(func.max(table.c.id)).scalar_subquery()
+        connection.execute(select(func.setval(counter, highest_id)))
+
+
+def prepare(engine: Engine, now: datetime) -> bool:
+    """In one save, brings the tables up to date and fills a database that had none. Returns whether it filled."""
     with engine.execution_options(saving=True).begin() as connection:
-        if not inspect(connection).get_table_names():
-            metadata.create_all(connection)
+        is_new = not inspect(connection).get_table_names()
+        migrate(connection)
+        if is_new:
             fill(connection, now)
+            move_id_counters(connection)
+        return is_new
 
 
 def reset(engine: Engine, now: datetime) -> None:
-    """Replaces all the data with the sample data."""
+    """Replaces all the records with the sample data."""
     with engine.execution_options(saving=True).begin() as connection:
-        metadata.drop_all(connection)
-        metadata.create_all(connection)
+        migrate(connection)
+        for table in RECORDS:
+            connection.execute(delete(table))
         fill(connection, now)
 
 
+def command(environ: Mapping[str, str], now: datetime) -> str:
+    """Resets the local copy. Given the shared database, it only fills a new one, and deletes nothing."""
+    if url := environ.get("DATABASE_URL"):
+        filled = prepare(open_postgres(url), now)
+        return (
+            "The new database has the sample data."
+            if filled
+            else "The database has its tables, so nothing was changed."
+        )
+    reset(open_engine(database_path()), now)
+    return "The data is back to the sample data."
+
+
 if __name__ == "__main__":
-    reset(open_engine(database_path()), current_time())
-    print("The data is back to the sample data.")
+    print(command(os.environ, current_time()))

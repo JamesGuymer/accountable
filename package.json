@@ -11,6 +11,7 @@
   "scripts": {
     "prepare": "lefthook install",
     "dev": "concurrently --kill-others --names api,web \"uv run uvicorn --factory backend.app:create_app --reload --reload-dir backend\" \"npm run dev -w frontend\"",
+    "start": "npm run build -w frontend && uv run --env-file .env uvicorn --factory backend.app:create_shared_app --port 5300",
     "seed": "uv run python -m backend.seed",
     "check": "concurrently --group --timings \"npm:lint:*\" npm:test",
     "check:quick": "concurrently --group --timings \"npm:lint:*\" npm:test:backend npm:test:frontend",

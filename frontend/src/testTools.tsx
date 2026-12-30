@@ -23,6 +23,8 @@ export const aDeal = (fields: Partial<DealRow> = {}): DealRow => ({
   position: 0,
   activity_count: 0,
   stage_change_count: 0,
+  added_by_name: null,
+  changed_by_name: null,
   ...fields,
 })
 
@@ -37,6 +39,8 @@ export const aContact = (fields: Partial<ContactRow> = {}): ContactRow => ({
   organization_name: null,
   deal_count: 0,
   activity_count: 0,
+  added_by_name: null,
+  changed_by_name: null,
   ...fields,
 })
 
@@ -49,6 +53,8 @@ export const anOrganization = (fields: Partial<OrganizationRow> = {}): Organizat
   contact_count: 0,
   deal_count: 0,
   open_deal_count: 0,
+  added_by_name: null,
+  changed_by_name: null,
   ...fields,
 })
 
@@ -64,6 +70,8 @@ export const anActivity = (fields: Partial<TimelineEntry> = {}): TimelineEntry =
   to_stage: null,
   contact: null,
   deal: { id: 1, name: 'Rooftop solar' },
+  added_by_name: null,
+  changed_by_name: null,
   ...fields,
 })
 
@@ -90,8 +98,14 @@ export const aDashboard = (headline: Partial<Dashboard['headline']> = {}): Dashb
 
 type Sent = { method: string; path: string; body: unknown }
 
-/** Stands in for the API: answers by method and path, and keeps what was sent. A status over 399 is a failure. */
-export function serve(answers: Record<string, unknown>) {
+const ALEX = { name: 'Alex Rivera', email: 'alex@accountable.example' }
+
+/**
+ * Stands in for the API: answers by method and path, and keeps what was sent. A status over 399 is a failure. The
+ * signed-in person is Alex Rivera, unless an answer for `/api/me` says otherwise.
+ */
+export function serve(given: Record<string, unknown>) {
+  const answers: Record<string, unknown> = { 'GET /api/me': ALEX, ...given }
   const sent: Sent[] = []
   vi.stubGlobal('fetch', async (path: string, options: RequestInit = {}) => {
     const method = options.method ?? 'GET'
@@ -102,10 +116,18 @@ export function serve(answers: Record<string, unknown>) {
   return sent
 }
 
+/** The app's own client, without the wait between the tries of a failed load, which no test needs to sit through. */
+function createTestClient() {
+  const client = createQueryClient()
+  const { queries } = client.getDefaultOptions()
+  client.setDefaultOptions({ ...client.getDefaultOptions(), queries: { ...queries, retryDelay: 0 } })
+  return client
+}
+
 /** Shows a component as the app would, with its data and routes. */
 export function show(ui: ReactNode, path = '/') {
   render(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={createTestClient()}>
       <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
     </QueryClientProvider>,
   )

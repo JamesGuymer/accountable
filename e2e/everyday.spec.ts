@@ -3,7 +3,7 @@ import { money } from '../frontend/src/lib/money'
 import { testEnv } from './app'
 import { card, cards, column, drag, refreshAfter } from './drag'
 import { expect, test } from './fixtures'
-import { choose, dayFromNow, load, submit } from './forms'
+import { choose, dayFromNow, load, send, submit } from './forms'
 
 test("a salesperson's day, from a new organization to a won deal on the dashboard", async ({ page }) => {
   const { headline: before } = await load<Dashboard>(page, 'dashboard')
@@ -59,7 +59,7 @@ test('500 more deals all show in the table, and a search takes less than a secon
   // them at once can leave this computer short of ports.
   const api = `http://127.0.0.1:${testEnv.UVICORN_PORT}/api/deals`
   for (let number = 1; number <= 500; number++) {
-    await page.request.post(api, { data: { name: `Extra deal ${number}`, value: number, stage: 'new' } })
+    await send(page, 'POST', api, { name: `Extra deal ${number}`, value: number, stage: 'new' })
   }
   await page.goto('/deals')
   await expect(page.locator('tbody tr')).toHaveCount(570)

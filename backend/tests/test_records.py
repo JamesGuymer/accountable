@@ -99,7 +99,7 @@ def test_a_link_to_a_missing_record_is_refused(client: TestClient):
     assert client.patch(f"/api/deals/{id}", json={"organization_id": 9}).status_code == 422
 
 
-@pytest.mark.parametrize("id", [2**63, -(2**63) - 1])
+@pytest.mark.parametrize("id", [2**31, -(2**31) - 1, 2**63])
 def test_an_id_too_large_for_the_database_is_refused(client: TestClient, id: int):
     for path in ["organizations", "contacts", "deals"]:
         assert client.get(f"/api/{path}/{id}").status_code == 422, path
@@ -116,8 +116,8 @@ def test_an_id_too_large_for_the_database_is_refused(client: TestClient, id: int
         assert client.post("/api/activities", json={"type": "note", "description": "x", owner: id}).status_code == 422
 
 
-def test_the_largest_id_is_only_missing(client: TestClient):
-    assert client.get(f"/api/deals/{2**63 - 1}").status_code == 404
+def test_the_largest_id_that_postgres_holds_is_only_missing(client: TestClient):
+    assert client.get(f"/api/deals/{2**31 - 1}").status_code == 404
 
 
 @pytest.mark.parametrize("moment", ["0001-01-01T00:00:00+14:00", "9999-12-31T23:59:00-12:00"])

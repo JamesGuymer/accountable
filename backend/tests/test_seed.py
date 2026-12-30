@@ -1,13 +1,15 @@
 from collections import Counter
 from collections.abc import Iterator, Sequence
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
-from sqlalchemy import Connection, Engine, Row, delete, select, update
+from sqlalchemy import Connection, Engine, Row, delete, func, select, update
 
+from backend import seed
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
-from backend.db import metadata
-from backend.seed import fill, reset
+from backend.db import metadata, open_engine
+from backend.seed import fill, prepare, reset
 from backend.tests.conftest import NEW_YORK, NOW
 
 DAYS = [(2026, 12, 26), (2027, 1, 1), (2027, 3, 1), (2028, 2, 29), (2027, 12, 31)]
@@ -127,3 +129,44 @@ def test_reset_replaces_changed_data(engine: Engine):
     assert everything(engine) != original
     reset(engine, NOW)
     assert everything(engine) == original
+
+
+def contact_count(engine: Engine) -> int:
+    with engine.connect() as connection:
+        return connection.execute(select(func.count()).select_from(contacts)).scalar_one()
+
+
+def delete_the_contacts(engine: Engine) -> None:
+    with engine.begin() as connection:
+        connection.execute(delete(contacts))
+
+
+def test_preparing_says_whether_it_filled_the_database(path: Path):
+    engine = open_engine(path)
+    assert prepare(engine, NOW) is True
+    assert prepare(engine, NOW) is False
+
+
+def test_the_command_puts_the_local_copy_back_to_the_sample_data(path: Path):
+    engine = open_engine(path)
+    prepare(engine, NOW)
+    delete_the_contacts(engine)
+    assert seed.command({}, NOW) == "The data is back to the sample data."
+    assert contact_count(engine) == 50
+
+
+def test_given_the_shared_database_the_command_fills_a_new_one_and_deletes_nothing(
+    path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """A SQLite file stands in for Postgres."""
+    monkeypatch.setattr(seed, "open_postgres", lambda url: open_engine(Path(url)))
+    shared = open_engine(tmp_path / "shared.db")
+    settings = {"DATABASE_URL": str(tmp_path / "shared.db")}
+
+    assert "sample data" in seed.command(settings, NOW)
+    assert contact_count(shared) == 50
+
+    delete_the_contacts(shared)
+    assert "nothing was changed" in seed.command(settings, NOW)
+    assert contact_count(shared) == 0
+    assert not path.exists()

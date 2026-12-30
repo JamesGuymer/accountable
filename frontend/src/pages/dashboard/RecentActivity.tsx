@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { TimelineEntry } from '../../api/types'
 import { EmptyState } from '../../components/EmptyState'
 import { Panel } from '../../components/Panel'
+import { PersonName } from '../../components/PersonName'
 import { ENTRY_ICONS, entryText } from '../../components/Timeline'
 import { shortTime, today } from '../../lib/dates'
 import { label } from '../../lib/stages'
@@ -44,9 +45,16 @@ function Entry({ entry }: { entry: TimelineEntry }) {
           <OwnerLink {...entry} />
         </span>
       </p>
-      <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-muted">
-        <Icon size={13} aria-hidden />
-        {entry.type ? label(entry.type) : 'Stage change'}, <span className="num">{shortTime(entry.moment)}</span>
+      <p className="flex items-start gap-1.5 text-[12.5px] font-medium text-muted">
+        <Icon size={13} aria-hidden className="mt-0.5 shrink-0" />
+        <span>
+          {entry.type ? label(entry.type) : 'Stage change'}, <span className="num">{shortTime(entry.moment)}</span>
+          {entry.kind === 'activity' && (
+            <>
+              , <PersonName name={entry.added_by_name} />
+            </>
+          )}
+        </span>
       </p>
     </li>
   )

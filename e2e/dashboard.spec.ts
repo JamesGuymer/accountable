@@ -4,7 +4,7 @@ import { compactMoney, expectedRevenue, money } from '../frontend/src/lib/money'
 import { isOpen, label, OPEN_STAGES } from '../frontend/src/lib/stages'
 import { cards, drag, refreshAfter } from './drag'
 import { expect, test } from './fixtures'
-import { dayFromNow, load } from './forms'
+import { dayFromNow, load, send } from './forms'
 
 const figure = (page: Page, name: string) => page.locator('dl div').filter({ hasText: name }).locator('dd')
 const chart = (page: Page, name: string) => page.getByRole('figure', { name })
@@ -89,7 +89,7 @@ test('losing a deal keeps it in the funnel up to the stage it reached', async ({
   const proposal = deals.find(({ stage }) => stage === 'proposal')!
   await openDashboard(page)
   const before = await chart(page, FUNNEL).textContent()
-  await page.request.post(`/api/deals/${proposal.id}/move`, { data: { stage: 'lost', before_id: null } })
+  await send(page, 'POST', `deals/${proposal.id}/move`, { stage: 'lost', before_id: null })
   await openDashboard(page)
   await expect(figure(page, 'Open pipeline')).toHaveText(money(open - proposal.value))
   expect(await chart(page, FUNNEL).textContent()).toBe(before)

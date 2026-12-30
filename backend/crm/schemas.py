@@ -3,7 +3,7 @@
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, BeforeValidator, Field, StringConstraints, model_validator
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, model_validator
 
 from backend.crm.stages import Stage
 
@@ -17,8 +17,11 @@ OptionalText = Annotated[
 Dollars = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 Percentage = Annotated[int, Field(strict=True, ge=0, le=100)]
 
-# What SQLite can hold as a whole number.
-Id = Annotated[int, Field(ge=-(2**63), le=2**63 - 1)]
+# What the search looks for: at least two characters, not counting the spaces around them.
+SearchText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2)]
+
+# What Postgres holds in an integer column, which is less than SQLite does.
+Id = Annotated[int, Field(ge=-(2**31), le=2**31 - 1)]
 
 # A day short of the first and last dates there are, so that every time has a date in UTC.
 EARLIEST, LATEST = datetime(1, 1, 2, tzinfo=UTC), datetime(9999, 12, 30, tzinfo=UTC)
@@ -100,7 +103,14 @@ class NewActivity(ActivityEdit):
         return self
 
 
-class OrganizationRow(BaseModel):
+class Record(BaseModel):
+    """Who added a record and who last changed it: their display name or email, or None for the sample data."""
+
+    added_by_name: str | None
+    changed_by_name: str | None
+
+
+class OrganizationRow(Record):
     id: int
     name: str
     website: str | None
@@ -111,7 +121,7 @@ class OrganizationRow(BaseModel):
     open_deal_count: int
 
 
-class ContactRow(BaseModel):
+class ContactRow(Record):
     id: int
     name: str
     email: str | None
@@ -124,7 +134,7 @@ class ContactRow(BaseModel):
     activity_count: int
 
 
-class DealRow(BaseModel):
+class DealRow(Record):
     id: int
     name: str
     organization_id: int | None
@@ -169,6 +179,31 @@ class TimelineEntry(BaseModel):
     to_stage: Stage | None = None
     contact: Linked | None = None
     deal: Linked | None = None
+    added_by_name: str | None = None
+    changed_by_name: str | None = None
+
+
+class SearchResult(BaseModel):
+    """The detail is an organization's industry, or a contact's or a deal's organization."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    detail: str | None
+
+
+class SearchGroup(BaseModel):
+    """The first matches of one kind, and how many matches there are."""
+
+    results: list[SearchResult]
+    total: int
+
+
+class SearchResults(BaseModel):
+    organizations: SearchGroup
+    contacts: SearchGroup
+    deals: SearchGroup
 
 
 class Headline(BaseModel):

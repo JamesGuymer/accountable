@@ -128,7 +128,7 @@
   letter-spacing: -0.03em;
 }
 
-/* A link in the navigation, or the toggle below them. It needs the group class, which its icon follows. */
+/* A link in the navigation. It needs the group class, which its icon follows. */
 @utility nav-item {
   @apply grid justify-items-center gap-[5px] py-2.5 text-xs font-medium text-muted aria-[current]:font-semibold aria-[current]:text-ink;
 }

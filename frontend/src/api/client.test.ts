@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { request } from './client'
+import { accessToken, endSession } from './session'
 
 const answer = (response: Response) => vi.stubGlobal('fetch', async () => response)
 
@@ -33,4 +34,35 @@ test("a server that fails or can't be reached is reported as not answering", asy
     message: expect.stringContaining("The server isn't answering."),
     status: 0,
   })
+})
+
+test('every request carries the token of the session', async () => {
+  const sent = vi.fn<typeof fetch>(async () => Response.json([]))
+  vi.stubGlobal('fetch', sent)
+  await request('/deals')
+  await request('/deals', 'POST', { name: 'Audit' })
+  expect(sent.mock.calls.map(([, options]) => new Headers(options?.headers).get('Authorization'))).toEqual([
+    'Bearer a-token',
+    'Bearer a-token',
+  ])
+})
+
+test('without a session, a request carries no token', async () => {
+  vi.mocked(accessToken).mockResolvedValue(null)
+  const sent = vi.fn<typeof fetch>(async () => Response.json([]))
+  vi.stubGlobal('fetch', sent)
+  await request('/deals')
+  expect(new Headers(sent.mock.calls[0][1]?.headers).has('Authorization')).toBe(false)
+})
+
+test('a token that the API refuses ends the session', async () => {
+  answer(Response.json({ detail: 'Sign in to carry on.' }, { status: 401 }))
+  await expect(request('/deals')).rejects.toMatchObject({ message: 'Sign in to carry on.', status: 401 })
+  expect(endSession).toHaveBeenCalledOnce()
+})
+
+test('any other refusal leaves the session alone', async () => {
+  answer(Response.json({ detail: 'This deal no longer exists.' }, { status: 404 }))
+  await expect(request('/deals/1')).rejects.toMatchObject({ status: 404 })
+  expect(endSession).not.toHaveBeenCalled()
 })

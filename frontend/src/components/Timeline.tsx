@@ -10,6 +10,7 @@ import { DoneButton } from './DoneButton'
 import { EmptyState } from './EmptyState'
 import { LoadState } from './LoadState'
 import { Panel } from './Panel'
+import { PersonName } from './PersonName'
 import { RecordLink } from './RecordLink'
 
 export const ENTRY_ICONS = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRightLeft }
@@ -83,6 +84,11 @@ function Entry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
         <p className="flex flex-wrap gap-x-2 text-[13px] text-muted">
           <span>{entry.type ? label(entry.type) : 'Stage'}</span>
           <span className="num">{fullMoment(entry.moment)}</span>
+          {isActivity && (
+            <span>
+              <PersonName name={entry.added_by_name} />
+            </span>
+          )}
           {showDeal && entry.deal && (
             <RecordLink kind="deals" id={entry.deal.id} name={entry.deal.name} className="font-semibold text-ink" />
           )}

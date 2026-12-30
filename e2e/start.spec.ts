@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { networkInterfaces } from 'node:os'
 import { testEnv } from './app'
 import { expect, test } from './fixtures'
@@ -22,14 +23,29 @@ test('the app opens on the dashboard, and every section has sample data', async 
   }
 })
 
-test('nothing is loaded from outside this computer', async ({ page }) => {
+/** The hosts that the browser asks while it opens each page. */
+async function hostsAsked(page: Page, paths: string[]) {
   const hosts = new Set<string>()
   page.on('request', (request) => hosts.add(new URL(request.url()).hostname))
-  for (const path of ['/', '/organizations', '/contacts', '/deals', '/pipeline']) {
+  for (const path of paths) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
   }
-  expect([...hosts].filter(Boolean)).toEqual(['localhost'])
+  return [...hosts].filter(Boolean)
+}
+
+test('nothing is loaded from outside this computer', async ({ page }) => {
+  expect(await hostsAsked(page, ['/', '/organizations', '/contacts', '/deals', '/pipeline'])).toEqual(['localhost'])
+})
+
+test.describe('signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('the sign-in screen loads nothing from outside this computer either', async ({ page }) => {
+    expect(await hostsAsked(page, ['/', '/deals/1'])).toEqual(['localhost'])
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Alex Rivera' })).toBeVisible()
+  })
 })
 
 test("neither server answers on the computer's network address", async () => {

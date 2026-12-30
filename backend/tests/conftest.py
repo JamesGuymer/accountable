@@ -1,3 +1,4 @@
+import shutil
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,12 +10,33 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine
 
 from backend.app import create_app
-from backend.crm import tables  # noqa: F401 - adds the tables to metadata
-from backend.db import current_time, metadata, open_engine
+from backend.auth import Person
+from backend.db import current_time, open_engine
+from backend.local_auth import TEAMMATES, token_for
+from backend.migrations import migrate
 
 NEW_YORK = timezone(timedelta(hours=-5))
 NOW = datetime(2026, 12, 26, 14, 30, tzinfo=NEW_YORK)
 TODAY = NOW.date()
+ALEX, MORGAN, CASEY = TEAMMATES
+
+
+@pytest.fixture(autouse=True)
+def without_the_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test reaches Supabase, whatever the shell has set."""
+    for setting in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"):
+        monkeypatch.delenv(setting, raising=False)
+
+
+@pytest.fixture(scope="session")
+def migrated(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A database with its tables and nothing in them. It's migrated once, and each test copies it."""
+    path = tmp_path_factory.mktemp("migrated") / "empty.db"
+    engine = open_engine(path)
+    with engine.execution_options(saving=True).begin() as connection:
+        migrate(connection)
+    engine.dispose()
+    return path
 
 
 @pytest.fixture
@@ -26,10 +48,10 @@ def path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 @pytest.fixture
-def engine(path: Path) -> Iterator[Engine]:
+def engine(path: Path, migrated: Path) -> Iterator[Engine]:
     """A database with its tables and nothing in them."""
+    shutil.copy(migrated, path)
     engine = open_engine(path)
-    metadata.create_all(engine)
     yield engine
     engine.dispose()
 
@@ -48,9 +70,15 @@ def app(engine: Engine) -> FastAPI:
     return app
 
 
+def client_as(app: FastAPI, teammate: Person) -> TestClient:
+    """A client signed in as one of the made-up teammates."""
+    signed_in = {"Authorization": f"Bearer {token_for(teammate)}"}
+    return TestClient(app, base_url="http://localhost", headers=signed_in)
+
+
 @pytest.fixture
 def client(app: FastAPI) -> TestClient:
-    return TestClient(app, base_url="http://localhost")
+    return client_as(app, ALEX)
 
 
 def add(client: TestClient, kind: str, **fields) -> dict:

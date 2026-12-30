@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { ContactRow, DealRow } from '../frontend/src/api/types'
 import { expect, test } from './fixtures'
-import { choose, confirmDelete, dayFromNow, load, submit } from './forms'
+import { choose, confirmDelete, dayFromNow, load, send, submit } from './forms'
 
 const entry = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text })
 
@@ -86,7 +86,7 @@ test('an activity logged on a contact stays off their deals', async ({ page }) =
 
 test('a stage change shows in the recent activity on the dashboard, and opens its deal', async ({ page }) => {
   const deal = (await load<DealRow[]>(page, 'deals')).find((one) => one.stage === 'proposal')!
-  await page.request.patch(`/api/deals/${deal.id}`, { data: { stage: 'negotiation' } })
+  await send(page, 'PATCH', `deals/${deal.id}`, { stage: 'negotiation' })
   await page.goto('/')
   const latest = page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first()
   await expect(latest).toContainText('Moved from Proposal to Negotiation')

@@ -13,14 +13,14 @@ Check how the running app looks and works, and report what's off-brand or broken
 The app holds the user's own data, and every save is real. Open forms and dialogs to check them, then close them with Cancel. Leave cards, follow-ups and records as they are.
 
 1. Read `docs/spec.md`, then the area files in `docs/specs/` that its index lists as Requirements, with `look.md` and `layout.md`. The brand skill is already loaded. Where the spec records a decision that differs from the brand, follow the spec.
-2. Open http://localhost:5200, or the address you were given. If nothing answers, stop and report that the app isn't running.
-3. Set the window to 1440 by 900. Visit the pages you were asked about, or every page with a route in `frontend/src/App.tsx` if none were named, reaching record pages by clicking a name in their table. On each page, in light mode and then in dark mode:
+2. Open http://localhost:5200, or the address you were given. If nothing answers, stop and report that the app isn't running. The sign-in screen opens first. It's a page to check too. Then sign in by choosing Alex Rivera from the list under the form.
+3. Set the window to 1440 by 900. Visit the pages you were asked about, or the sign-in screen and every page with a route in `frontend/src/App.tsx` if none were named, reaching record pages by clicking a name in their table. Change the mode with Theme in the user menu, which the round initials button at the top right opens. For the sign-in screen in dark mode, choose Dark and then Sign out in the same menu, and sign in again afterwards. On each page, in light mode and then in dark mode:
    - Save a screenshot as `.playwright-mcp/ui-check/<page>-<mode>.png`. Always give the folder, because a bare file name is saved in the repo's root.
    - Look at the screenshot, and compare it with the brand and the spec's statements for that page.
    - Read the console's errors and look for failed requests.
 4. If the dashboard or the pipeline is among them, check it again at 1280 wide, the narrowest that the spec supports.
 5. Confirm each finding before you report it. For a color, font or size, read the computed style with `browser_evaluate`, because a screenshot is only a hint.
-6. Put the app back in light mode and close the browser.
+6. Choose Light in the user menu, so the app is back in light mode, and close the browser.
 
 Report in this form, with the worst first in each group:
 

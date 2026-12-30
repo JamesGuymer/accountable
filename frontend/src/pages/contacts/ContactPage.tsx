@@ -37,6 +37,8 @@ export function ContactPage() {
         ),
         Phone: contact.phone && <span className="num">{contact.phone}</span>,
       }}
+      addedBy={contact.added_by_name}
+      changedBy={contact.changed_by_name}
       onEdit={() => setOpen('edit')}
       onDelete={() => setOpen('delete')}
       aside={<LinkedDeals deals={contact.deals} onAdd={() => setOpen('deal')} />}

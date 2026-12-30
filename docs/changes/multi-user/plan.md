@@ -17,7 +17,7 @@ The work is in eight parts. Every file belongs to exactly one part, so each part
 | 7. Top bar, frontend | The search box, then the user menu and the theme | 2, 3 |
 | 8. End-to-end tests | Everything in `e2e/` | 1, 2, 3 |
 
-These don't change: `theme.css` (the new screens use the tokens it has), `crm/stages.py`, `crm/dashboard.py`, `e2e/fixtures.ts`, `.github/workflows/ci.yml` and the spec. If the build finds it must depart from the spec, the spec and this plan change with it.
+These don't change: `crm/stages.py`, `crm/dashboard.py`, `e2e/fixtures.ts`, `.github/workflows/ci.yml` and the spec. `theme.css` changes only a comment that mentioned the toggle: the new screens use the tokens it has. If the build finds it must depart from the spec, the spec and this plan change with it.
 
 ### Part 1: database
 
@@ -34,7 +34,7 @@ These don't change: `theme.css` (the new screens use the tokens it has), `crm/st
 
 | File | Change |
 | --- | --- |
-| `backend/auth.py` | New. `Person`, with `id`, `email` and `name`, which is None without a display name. `token_check(keys, issuer)` gives a function from a token to a `Person`: it checks the signature with ES256 or RS256 only, then the expiry, the issuer and the audience `authenticated`. `supabase_keys(url)` fetches the project's public keys with PyJWT's `PyJWKClient` and keeps them for five minutes. `Me` is the dependency that gives a route its `Person`, or answers 401. `router` has `GET /me` |
+| `backend/auth.py` | New. `Person`, with `id`, `email` and `name`, which is None without a display name. `token_check(keys, issuer)` gives a function from a token to a `Person`: it checks the signature with ES256 or RS256 only, and only with the one that the key itself is for, then the expiry, the issuer and the audience `authenticated`. `supabase_keys(url)` fetches the project's public keys with PyJWT's `PyJWKClient` and keeps them for five minutes. Keys that can't be fetched are `KeysUnavailable`, which is the server's own error and never a 401. `Me` is the dependency that gives a route its `Person`, or answers 401. `router` has `GET /me` |
 | `backend/local_auth.py` | New. `TEAMMATES`, `PASSWORD` and `ISSUER`. `router` answers the requests below. `keys` is what `token_check` takes, and `token_for(teammate)` gives the tests a token |
 | Tests | New: `test_auth.py`, `test_local_auth.py` |
 
@@ -51,14 +51,15 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 
 | File | Change |
 | --- | --- |
-| `backend/app.py` | `create_app()` is the local copy, as now, with the stand-in's `router` and its `keys`. `create_shared_app()` reads the settings, opens Postgres and calls `shared_app(engine, settings, dist)`, which the tests can build on SQLite. In both, every route under `/api` needs `Me`, FastAPI's documentation pages are off, and both call `prepare`. The shared app serves the built frontend from `frontend/dist`: its files, and for every other address outside `/api` the page, with the Supabase URL and publishable key written into it (`ARCH-7`). It also answers to Render's host name, from `RENDER_EXTERNAL_HOSTNAME` (`ARCH-2`). In Phase 2 it adds the search's `router` |
+| `backend/app.py` | `create_app()` is the local copy, as now, with the stand-in's `router` and its `keys`. `create_shared_app()` reads the settings, opens Postgres and calls `shared_app(engine, settings, dist)`, which the tests can build on SQLite. In both, every route under `/api` needs `Me`, FastAPI's documentation pages are off, and both call `prepare`. The shared app serves the built frontend from `frontend/dist`: its files under `/assets`, and for every other address outside `/api` the page, with the Supabase URL and publishable key written into it (`ARCH-7`). It also answers to Render's host name, from `RENDER_EXTERNAL_HOSTNAME` (`ARCH-2`). In Phase 2 it adds the search's `router` |
 | `backend/settings.py` | New. `read_settings(environ) -> Settings` takes the three settings from the environment, and stops with one message that names every missing one (`RUN-8`) |
 | `backend/tests/conftest.py` | `client` is signed in as Alex Rivera. `client_as(app, teammate)` is a client for anyone else. Each test's database is a copy of one that was migrated once. The three settings are removed from the environment of every test |
 | `backend/tests/test_app.py`, `backend/tests/test_settings.py` | The tests under Proof. The second is new |
 | `package.json`, `package-lock.json` | `npm start`: `npm run build -w frontend`, then `uv run --env-file .env uvicorn --factory backend.app:create_shared_app --port 5300` |
 | `frontend/package.json` | `@supabase/supabase-js`, and a `build` script that runs `vite build` |
+| `frontend/eslint.config.js`, `frontend/.prettierignore` | Both leave out `dist`, so `npm run check` still passes once `npm start` has built the frontend. The second is new |
 | `pyproject.toml`, `uv.lock` | `pyjwt[crypto]`, `psycopg[binary]` and `alembic` |
-| `render.yaml` | New. One free web service. It builds with `npm ci --include=dev --ignore-scripts`, `npm run build -w frontend` and `uv sync --locked --no-dev`, and starts uvicorn on `0.0.0.0` and `$PORT`. `PYTHON_VERSION`, `region` and `TZ` are set, the three settings are `sync: false`, and there's no health check path (`RUN-11`, `RUN-12`) |
+| `render.yaml` | New. One free web service. It builds with `npm ci --include=dev --ignore-scripts`, `npm run build -w frontend` and `uv sync --locked --no-dev`, and starts uvicorn on `0.0.0.0` and `$PORT`, through `uv run --no-sync`. `PYTHON_VERSION`, `region` and `TZ` are set, the three settings are `sync: false`, and there's no health check path (`RUN-11`, `RUN-12`). `autoDeployTrigger` is `checksPass`, so a push to `main` is deployed once its CI run has passed (`RUN-13`) |
 | `docs/STATUS.md` | Updated at the end of each phase. New steps for signing in to the local copy, the three settings, `npm start`, adding a person with a display name, resetting the shared data and Render |
 | `docs/TECH_STACK.md` | Supabase, Render, `npm start` and the four libraries |
 | `.claude/agents/ui-check.md` | Signs in as Alex Rivera from the list, checks the sign-in screen too, and changes the theme in the user menu |
@@ -67,26 +68,26 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 
 | File | Change |
 | --- | --- |
-| `backend/people.py` | New. The `users` table. `Saver` is a dependency for routes that save: it brings the person's row up to date from their token and gives their id (`DATA-12`). `with_names(query, table)` adds `added_by_name` and `changed_by_name`: the person's display name, or their email without one |
+| `backend/people.py` | New. The `users` table. `Saver` is a dependency for routes that save: it brings the person's row up to date from their token and gives their id (`DATA-12`). `with_names(query, table)` adds `added_by_name` and `changed_by_name`: the person's display name, or their email without one. `who_changed()` gives a table its two columns |
 | `backend/crm/tables.py` | `added_by` and `changed_by` on the four tables |
 | `backend/migrations/versions/0002_people.py` | New. Creates `users`, with `secure`, and adds the eight columns |
 | `backend/crm/organizations.py`, `contacts.py`, `deals.py`, `activities.py` | Adding sets both columns, and an edit sets `changed_by`. So does moving a card. Deleting takes `Saver` too. The rows come with the two names |
-| `backend/crm/timeline.py` | An activity's entry has `added_by_name` |
-| `backend/crm/schemas.py` | The names below. `Id` stops at 2,147,483,647. In Phase 2, the search's shapes |
+| `backend/crm/timeline.py` | An activity's entry has `added_by_name` and `changed_by_name` (`API-9`) |
+| `backend/crm/schemas.py` | The names below. `Id` stops at 2,147,483,647. In Phase 2, the search's shapes and `SearchText`, which is at least two characters without the spaces around it |
 | `backend/crm/search.py` | New, in Phase 2. `search(connection, text) -> dict` and its `router` (`API-10`) |
-| Tests | New: `test_people.py`, and `test_search.py` in Phase 2. `test_records.py` for the ids, and `test_timeline.py` and `test_dashboard.py` where they compare a whole entry |
+| Tests | New: `test_people.py`, and `test_search.py` in Phase 2. `test_records.py` for the ids. `test_timeline.py` and `test_dashboard.py` needed no change, because neither compares a whole entry |
 
 ### Part 5: sign-in, frontend
 
 | File | Change |
 | --- | --- |
-| `frontend/src/api/session.ts` | New, and the only file that uses Supabase's client. `signIn(email, password)`, which fails with `wrong` or `unreachable`. `signOut()`. `accessToken()`. `endSession()`, for when the API refuses the token. `useSession()` says whether the session is loading, signed in or signed out, and whether it was ended. `isLocalCopy`, and `teammates()` |
+| `frontend/src/api/session.ts` | New, and the only file that uses Supabase's client. `signIn(email, password)`, which gives `wrong` or `unreachable` when it fails, and null when it works. `signOut()`. `accessToken()`. `endSession()`, for when the API refuses the token. `useSession()` says whether the session is loading, signed in or signed out, and whether it was ended. `isLocalCopy`, and `teammates()` |
 | `frontend/src/api/client.ts` | Sends the token with each request. A 401 calls `endSession()` |
 | `frontend/src/api/queryClient.ts` | Its comment only: the server can now be on Render |
 | `frontend/src/pages/signin/SignInPage.tsx` | New. The sign-in screen (`AUTH-2`, `AUTH-4`, `AUTH-7`, `LAY-23`, `LOOK-20`), with the teammates in the local copy |
 | `frontend/src/App.tsx` | Draws nothing while the session loads, the sign-in screen at every address when signed out, and the pages when signed in. The address stays as it was, so signing in opens the page that was asked for (`AUTH-3`). Signing out empties everything that was loaded |
 | `frontend/vite.config.ts` | Passes `/auth` to FastAPI, as it does `/api` |
-| `frontend/src/setupTests.ts` | Every unit test gets a signed-in stand-in for `session.ts`, so the old tests need no change and none starts Supabase's client |
+| `frontend/src/setupTests.ts` | Every unit test gets a signed-in stand-in for `session.ts`, so the old tests need no change and none starts Supabase's client. In Phase 3 it also stands in for the device's own setting, which jsdom always gives as light, so a test can switch the device to dark |
 | Tests | New: `SignInPage.test.tsx`. `App.test.tsx` and `client.test.ts` |
 
 ### Part 6: who added, frontend
@@ -94,25 +95,25 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 | File | Change |
 | --- | --- |
 | `frontend/src/api/types.ts` | The names below |
-| `frontend/src/components/PersonName.tsx` | New. A name, or "Sample data" in the secondary text color (`LOOK-21`) |
+| `frontend/src/components/PersonName.tsx` | New. A name, or "Sample data" in the secondary text color (`LOOK-21`). An email can wrap after its @, and "Sample data" stays on one line, so the narrow column of recent activity doesn't split a word |
 | `frontend/src/components/RecordPage.tsx` | Takes `addedBy` and `changedBy`, and ends the details with them (`LAY-24`) |
 | `OrganizationPage.tsx`, `ContactPage.tsx`, `DealPage.tsx` | Pass the two names |
-| `frontend/src/components/Timeline.tsx`, `pages/dashboard/RecentActivity.tsx` | Who added an activity, after its date or time |
-| `frontend/src/testTools.tsx` | The sample records have the two names. `show` leaves no wait between the tries of a failed load |
+| `frontend/src/components/Timeline.tsx`, `pages/dashboard/RecentActivity.tsx` | Who added an activity, after its date or time. In recent activity the line can now take two lines, so its icon sits beside the first |
+| `frontend/src/testTools.tsx` | The sample records have the two names. `show` leaves no wait between the tries of a failed load. In Phase 3, `serve` answers `/api/me` as Alex Rivera unless a test gives another answer, because every page now asks for it |
 | Tests | `OrganizationPage.test.tsx`, `ContactPage.test.tsx`, `DealPage.test.tsx`, `Timeline.test.tsx` and `DashboardPage.test.tsx`. `OrganizationsPage.test.tsx` loses its three-second allowance |
 
 ### Part 7: top bar, frontend
 
 | File | Change |
 | --- | --- |
-| `frontend/src/api/search.ts` | New, in Phase 2. The results' type and `useSearch(text)`, which waits for the pause and for two characters |
-| `frontend/src/components/SearchBox.tsx` | New, in Phase 2. The box and its list (`FIND-1` to `FIND-9`, `LAY-21`, `LOOK-17`) |
+| `frontend/src/api/search.ts` | New, in Phase 2. The results' type and `useSearch(text)`, which waits for the pause and for two characters. It keeps the last results until the next arrive, and says whether they're for the text as it is now |
+| `frontend/src/components/SearchBox.tsx` | New, in Phase 2. The box and its list (`FIND-1` to `FIND-9`, `LAY-21`, `LOOK-17`). Each result is a link. Enter opens the highlighted one only once the list is for the text as typed, so a fast typist can't open a result of the text before |
 | `frontend/src/components/TopBar.tsx` | New, in Phase 2, with the search box. In Phase 3 it adds the user menu (`LAY-20`, `LOOK-16`) |
 | `frontend/src/components/Shell.tsx` | The top bar above each page, in Phase 2. In Phase 3 the toggle leaves the navigation |
 | `frontend/src/api/me.ts` | New, in Phase 3. `Me` and `useMe()` |
 | `frontend/src/lib/initials.ts` | New, in Phase 3. `initials(name, email)` (`AUTH-10`) |
-| `frontend/src/lib/mode.ts` | In Phase 3. `Theme` is `light`, `dark` or `system`. `currentTheme()` and `setTheme(theme)`. With `system`, the mode follows the device as it changes (`ALL-7`) |
-| `frontend/src/components/UserMenu.tsx` | New, in Phase 3. Radix's dropdown menu: the name and email, Theme and Sign out (`MENU-1` to `MENU-5`, `LAY-22`, `LOOK-18`, `LOOK-19`) |
+| `frontend/src/lib/mode.ts` | In Phase 3. `Theme` is `light`, `dark` or `system`. `currentTheme()` and `setTheme(theme)` take the place of `currentMode()` and `setMode(mode)`. With `system`, the mode follows the device as it changes (`ALL-7`) |
+| `frontend/src/components/UserMenu.tsx` | New, in Phase 3. Radix's dropdown menu: the name and email, Theme and Sign out (`MENU-1` to `MENU-5`, `LAY-22`, `LOOK-18`, `LOOK-19`). Its button is named "User menu" for screen readers and tests, and shows the initials |
 | `frontend/index.html` | In Phase 3, the script also turns `system` into the device's mode |
 | `ModeToggle.tsx`, `ModeToggle.test.tsx` | Deleted in Phase 3 |
 | Tests | New: `SearchBox.test.tsx`, then `UserMenu.test.tsx`, `initials.test.ts` and `mode.test.ts` |
@@ -121,13 +122,13 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 
 | File | Change |
 | --- | --- |
-| `e2e/app.ts` | The app counts as started when `/api/dashboard` answers 401. `DATABASE_URL` is taken out of what the app and `npm run seed` are given |
+| `e2e/app.ts` | The app counts as started when `/api/dashboard` answers 401. `DATABASE_URL` is emptied in what the app and `npm run seed` are given. `signedInStorage` is where the setup saves the browser's storage: the computer's folder for temporary files, outside the repo, because the stand-in's token in it looks like a secret to gitleaks |
 | `e2e/playwright.config.ts` | Two projects: `signin.setup.ts` runs first, and the rest start from the browser storage it saved |
-| `e2e/signin.setup.ts` | New. Signs in as Alex Rivera through the form, once, and saves the browser's storage under `test-results/` |
-| `e2e/forms.ts` | `load` sends a token, and a new `send(page, method, path, data)` does the same for saves. They get it from the stand-in's own sign-in request, once for each run. `signInAs(page, name)` chooses a teammate from the list |
+| `e2e/signin.setup.ts` | New. Signs in as Alex Rivera through the form, once, and saves the browser's storage at `signedInStorage` |
+| `e2e/forms.ts` | `load` sends a token, and a new `send(page, method, path, data)` does the same for saves. They get it from the stand-in's own sign-in request, once for each run. `signIn(page, email, password)` fills in the form, as Alex Rivera unless told otherwise, and `signInAs(page, name)` chooses a teammate from the list |
 | `board.spec.ts`, `dashboard.spec.ts`, `empty.spec.ts`, `everyday.spec.ts`, `records.spec.ts`, `timeline.spec.ts` | Their direct API calls go through `send` |
 | `start.spec.ts`, `restart.spec.ts` | The first also opens the sign-in screen. The second signs in on its own ports |
-| `signin.spec.ts`, `people.spec.ts` | New, in Phase 1 |
+| `signin.spec.ts`, `people.spec.ts` | New, in Phase 1. In Phase 2 the first adds `/search` to the paths that refuse |
 | `search.spec.ts` | New, in Phase 2 |
 | `menu.spec.ts`, `mode.spec.ts` | In Phase 3 the first is new, and takes over the second's three tests. The second is deleted |
 
@@ -138,7 +139,7 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 | Shape | New fields |
 | --- | --- |
 | `OrganizationRow`, `ContactRow`, `DealRow` | `added_by_name` and `changed_by_name`, each a name or null for the sample data (`API-9`) |
-| `TimelineEntry` | `added_by_name`: null for the sample data and for a stage change |
+| `TimelineEntry` | `added_by_name` and `changed_by_name`: null for the sample data and for a stage change |
 | `Me`, from `/me` | `name`, which can be null, and `email` |
 | `SearchResults`, from `/search?q=` | `organizations`, `contacts` and `deals`. Each has `results`, at most five of `id`, `name` and `detail`, and `total`, the number of matches |
 
@@ -293,11 +294,11 @@ Every unit test must run in under a second on this computer (`TEST-7`). `uv run 
 | File | What it proves | Covers |
 | --- | --- | --- |
 | `SignInPage.test.tsx` | Email, Password and Sign in, with nothing for signing up or resetting. A wrong password shows the message and keeps the email. An unreachable service says so, and the form can be sent again. After a session ended, the screen says so. The local copy lists the teammates and choosing one signs in as them. The shared app lists nobody | `AUTH-2`, `AUTH-4`, `AUTH-7`, `AUTH-11` |
-| `App.test.tsx` | Signed out, any address shows the sign-in screen and asks the API for nothing. Signed in, the same address shows its page. Nothing is drawn while the session loads. Signing out empties what was loaded. The two tests of a page left open overnight stay | `AUTH-1`, `AUTH-3`, `AUTH-6` |
+| `App.test.tsx` | Signed out, any address shows the sign-in screen and asks the API for nothing. Signed in, the same address shows its page. Nothing is drawn while the session loads. Signing out empties what was loaded. From Phase 3, every page has the search box and the user menu, and the navigation has no toggle. The two tests of a page left open overnight stay | `AUTH-1`, `AUTH-3`, `AUTH-6` |
 | `client.test.ts` | Every request carries the token. A 401 ends the session | `ARCH-6`, `AUTH-7` |
 | `OrganizationPage.test.tsx`, `ContactPage.test.tsx`, `DealPage.test.tsx` | The details end with Added by and Last changed by, with "Sample data" where there's no name | `LAY-24`, `PAGE-8`, `WHO-2`, `WHO-4` |
 | `Timeline.test.tsx`, `DashboardPage.test.tsx` | An activity shows who added it after its date or time, or "Sample data". A stage change shows nobody | `ACT-6`, `DASH-7`, `WHO-3`, `WHO-7` |
-| `SearchBox.test.tsx`, Phase 2 | Nothing is asked before two characters or before the pause, and spaces don't count. The groups come in order, an empty one is left out, and a long one says "and 7 more". Each result has its detail. The first is highlighted, the arrows move it and Enter opens it, which closes the list and empties the box. So does a click. Escape and a click outside close the list and keep the text. Nothing matching says so, and a failed search says why | `FIND-1`, `FIND-3` to `FIND-8` |
+| `SearchBox.test.tsx`, Phase 2 | Nothing is asked before two characters or before the pause, and spaces don't count. The groups come in order, an empty one is left out, and a long one says "and 7 more". Each result has its detail. The first is highlighted, the arrows move it and Enter opens it, which closes the list and empties the box. So does a click. Escape and a click outside close the list and keep the text. Nothing matching says so, and a failed search says why. Enter waits for the results of the text as typed, and a list that gets shorter keeps its highlight | `FIND-1`, `FIND-3` to `FIND-8` |
 | `initials.test.ts`, Phase 3 | AR for "Alex Rivera", P for "Priya", the first and last of three words, capitals from lower case, and the email's first letter without a name | `AUTH-10` |
 | `mode.test.ts`, Phase 3 | Each theme sets the mode and is stored. System takes the device's mode, and changes with it. Light and Dark ignore the device. With nothing stored, or nonsense, the theme is Light | `ALL-7`, `ALL-8`, `ARCH-4` |
 | `UserMenu.test.tsx`, Phase 3 | The button shows the initials. The menu starts with the name and email, or only the email. The current theme is marked, and choosing another changes the mode. Sign out signs out. The arrow keys and Escape work | `AUTH-9`, `MENU-1` to `MENU-5` |
@@ -308,10 +309,10 @@ Every unit test must run in under a second on this computer (`TEST-7`). `uv run 
 | --- | --- | --- |
 | `signin.setup.ts` | Alex Rivera signs in through the form, and the browser's storage is saved for the other tests | `AUTH-11`, `TEST-6` |
 | `signin.spec.ts` | Signed out, the five sections, a record page and an address with no page all show the sign-in screen, and every path in `API-1` answers 401. A wrong password shows the message and keeps the email. Signing in at `/deals/1` opens that deal. The session lasts through a reload and in a second tab. With the stored session emptied, the next load shows "You've been signed out" | `AUTH-1` to `AUTH-5`, `AUTH-7`, `API-7` |
-| `people.spec.ts` | A sample record reads "Sample data" for both. Alex adds an organization, and its page names Alex for both. Morgan Ellis edits it, and Last changed by is Morgan. Casey logs an activity, which shows Casey's email in the timeline and in recent activity | `AUTH-9`, `WHO-1` to `WHO-4`, `ALL-10` |
+| `people.spec.ts` | A sample record reads "Sample data" for both. Alex adds an organization, and its page names Alex for both. Morgan Ellis edits it, and Last changed by is Morgan. Casey logs an activity, which shows Casey's email in the timeline and in recent activity, where it wraps after its @ and not inside a word | `AUTH-9`, `WHO-1` to `WHO-4`, `ALL-10` |
 | `start.spec.ts` | The old tests, signed in. The browser asks nowhere but `localhost`, on the sign-in screen too | `ARCH-9`, `RUN-2`, `TEST-6` |
 | `restart.spec.ts` | The old test, signing in on its own ports by choosing a teammate. The session lasts through the app's restart | `AUTH-5`, `RUN-3` |
-| `search.spec.ts`, Phase 2 | In the sample data, "ALL" finds Calloway Logistics, Renee Calloway and five of the seven deals that match, each under its heading, with "and 2 more". Enter opens the first, and the box is empty on the record's page. An organization added a moment ago is found. The box is on all five sections and a record page. Text that matches nothing says so | `ALL-9`, `FIND-1`, `FIND-2`, `FIND-4`, `FIND-7` to `FIND-9` |
+| `search.spec.ts`, Phase 2 | In the sample data, "ALL" finds Calloway Logistics first of two organizations, Renee Calloway and five of the seven deals that match, each under its heading, with "and 2 more". Enter opens the first, and the box is empty on the record's page. An organization added a moment ago is found. The box is on all five sections and a record page. Text that matches nothing says so | `ALL-9`, `FIND-1`, `FIND-2`, `FIND-4`, `FIND-7` to `FIND-9` |
 | `menu.spec.ts`, Phase 3 | On a device set to dark, the app starts on Light. System turns it dark, and light again when the device changes. Dark is on every page, and remembered after a reload, a reset and signing out. With Dark stored and the app's code held back, the page is already dark, and so is the sign-in screen. Sign out shows the sign-in screen in a second tab as well. Morgan then signs in and sees ME, with Morgan's name in the menu. The menu opens and closes with the keyboard | `ALL-7`, `ALL-8`, `ARCH-4`, `AUTH-6`, `MENU-1` to `MENU-5` |
 
 Every other spec runs as before, signed in as Alex.

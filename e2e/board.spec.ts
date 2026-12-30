@@ -3,7 +3,7 @@ import type { ContactRow, DealRow } from '../frontend/src/api/types'
 import { shortDate } from '../frontend/src/lib/dates'
 import { expect, test } from './fixtures'
 import { card, cardNames, cards, column, drag, refreshAfter, settled } from './drag'
-import { choose, comeBack, dayFromNow, load, submit } from './forms'
+import { choose, comeBack, dayFromNow, load, send, submit } from './forms'
 
 const SOLAR = 'Solar canopy, Tidewater Brewing'
 
@@ -39,7 +39,7 @@ test('a card can be dropped at the top, middle and end of another column', async
 
 test('a card can be dropped in an empty column', async ({ page }) => {
   for (const deal of await load<DealRow[]>(page, 'deals')) {
-    if (deal.stage === 'lost') await page.request.delete(`/api/deals/${deal.id}`)
+    if (deal.stage === 'lost') await send(page, 'DELETE', `deals/${deal.id}`)
   }
   await openBoard(page)
   const [name] = await cardNames(page, 'New')
@@ -127,14 +127,14 @@ test('the board keeps working when a deal is deleted elsewhere while its card is
   await page.mouse.move(start.x + 100, start.y + 20)
   await page.mouse.down()
   await page.mouse.move(start.x + 110, start.y + 40, { steps: 3 })
-  await page.request.delete(`/api/deals/${deal.id}`)
+  await send(page, 'DELETE', `deals/${deal.id}`)
   await comeBack(page, 'deals')
   await expect(card(page, first)).toHaveCount(0)
   const target = (await cards(page, 'Proposal').first().boundingBox())!
   await page.mouse.move(target.x + 100, target.y + 20, { steps: 5 })
   await page.mouse.up()
 
-  await page.request.post('/api/deals', { data: { name: 'Wind turbine', value: 5000 } })
+  await send(page, 'POST', 'deals', { name: 'Wind turbine', value: 5000 })
   await comeBack(page, 'deals')
   await expect(card(page, 'Wind turbine')).toBeVisible()
 })
@@ -211,7 +211,7 @@ test('a deal added in a column starts at its stage and goes to the top', async (
 test('late deals have a badge here and in the table, and a deal due today does not', async ({ page }) => {
   const deals = await load<DealRow[]>(page, 'deals')
   const negotiating = deals.find(({ name }) => name === 'Compressed air refit')!
-  await page.request.patch(`/api/deals/${negotiating.id}`, { data: { expected_close_on: dayFromNow(0) } })
+  await send(page, 'PATCH', `deals/${negotiating.id}`, { expected_close_on: dayFromNow(0) })
   const open = deals.filter(({ stage }) => !['won', 'lost'].includes(stage))
   const late = open.filter((deal) => deal.expected_close_on! < dayFromNow(0)).map(labelOf)
   expect(late.length).toBeGreaterThanOrEqual(3)

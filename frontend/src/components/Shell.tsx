@@ -1,7 +1,7 @@
 import { Building2, Handshake, LayoutDashboard, SquareKanban, Users } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import { ModeToggle } from './ModeToggle'
 import { Notice } from './Notice'
+import { TopBar } from './TopBar'
 
 const SECTIONS = [
   { name: 'Dashboard', to: '/', icon: LayoutDashboard },
@@ -12,8 +12,8 @@ const SECTIONS = [
 ]
 
 /**
- * The navigation down the left side, with the current page beside it. Each address starts its page afresh, so a form
- * left open on one record can't be saved to another.
+ * The navigation down the left side, and beside it the top bar with the current page under it. Each address starts its
+ * page afresh, so a form left open on one record can't be saved to another.
  */
 export function Shell() {
   const { pathname } = useLocation()
@@ -33,13 +33,15 @@ export function Shell() {
                 {name}
               </NavLink>
             ))}
-            <ModeToggle />
           </nav>
         </div>
       </header>
-      <main className="min-w-0 pt-[26px]">
-        <Outlet key={pathname} />
-      </main>
+      <div className="min-w-0">
+        <TopBar />
+        <main className="pt-[22px]">
+          <Outlet key={pathname} />
+        </main>
+      </div>
       <Notice />
     </div>
   )

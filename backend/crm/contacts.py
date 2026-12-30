@@ -6,22 +6,22 @@ from backend.crm.schemas import ContactDetail, ContactEdit, ContactRow, Id, NewC
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.crm.timeline import timeline
 from backend.db import Db, Now, insert_row, only
+from backend.people import Saver, with_names
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
 deal_count = select(func.count()).where(deals.c.contact_id == contacts.c.id).scalar_subquery()
 activity_count = select(func.count()).where(activities.c.contact_id == contacts.c.id).scalar_subquery()
 
-ROWS = (
+ROWS = with_names(
     select(
         contacts,
         organizations.c.name.label("organization_name"),
         deal_count.label("deal_count"),
         activity_count.label("activity_count"),
-    )
-    .outerjoin(organizations)
-    .order_by(contacts.c.id)
-)
+    ).outerjoin(organizations),
+    contacts,
+).order_by(contacts.c.id)
 
 
 def contact_rows(connection: Connection, *conditions) -> list[dict]:
@@ -49,20 +49,20 @@ def get_timeline(id: Id, db: Db):
 
 
 @router.post("", response_model=ContactRow, status_code=201)
-def add_contact(contact: NewContact, db: Db, now: Now):
-    id = insert_row(db, contacts, **contact.model_dump(), created_at=now)
+def add_contact(contact: NewContact, db: Db, now: Now, saver: Saver):
+    id = insert_row(db, contacts, **contact.model_dump(), created_at=now, added_by=saver, changed_by=saver)
     return find(db, id)
 
 
 @router.patch("/{id}", response_model=ContactRow)
-def edit_contact(id: Id, contact: ContactEdit, db: Db):
+def edit_contact(id: Id, contact: ContactEdit, db: Db, saver: Saver):
     find(db, id)
     if fields := contact.model_dump(exclude_unset=True):
-        db.execute(update(contacts).where(contacts.c.id == id).values(fields))
+        db.execute(update(contacts).where(contacts.c.id == id).values(fields | {"changed_by": saver}))
     return find(db, id)
 
 
 @router.delete("/{id}", status_code=204)
-def delete_contact(id: Id, db: Db) -> None:
+def delete_contact(id: Id, db: Db, saver: Saver) -> None:
     find(db, id)
     db.execute(delete(contacts).where(contacts.c.id == id))

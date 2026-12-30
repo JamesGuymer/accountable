@@ -67,3 +67,26 @@ test('deleting the deal says what goes with it and leads back to the table', asy
   await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
   expect(await screen.findByRole('heading', { name: 'Deals' })).toBeVisible()
 })
+
+const lastTwoTerms = () =>
+  screen
+    .getAllByRole('term')
+    .slice(-2)
+    .map((term) => term.textContent)
+
+test('the details end with who added the record and who last changed it', async () => {
+  serve({ 'GET /api/deals/3': { ...DEAL, added_by_name: 'Alex Rivera', changed_by_name: 'casey@accountable.example' } })
+  show(<App />, '/deals/3')
+  expect(await screen.findByRole('heading', { name: 'Stage lighting' })).toBeVisible()
+  expect(lastTwoTerms()).toEqual(['Added by', 'Last changed by'])
+  expect(detail('Added by')).toHaveTextContent('Alex Rivera')
+  expect(detail('Last changed by')).toHaveTextContent('casey@accountable.example')
+})
+
+test('a record that came with the sample reads "Sample data" until someone changes it', async () => {
+  serve({ 'GET /api/deals/3': { ...DEAL, added_by_name: null, changed_by_name: 'Morgan Ellis' } })
+  show(<App />, '/deals/3')
+  expect(await screen.findByRole('heading', { name: 'Stage lighting' })).toBeVisible()
+  expect(detail('Added by')).toHaveTextContent('Sample data')
+  expect(detail('Last changed by')).toHaveTextContent('Morgan Ellis')
+})

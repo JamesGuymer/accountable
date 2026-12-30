@@ -73,3 +73,32 @@ test('an organization that is gone says so and leads back to the table', async (
   expect(await screen.findByText('This organization no longer exists.')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Back to organizations' })).toHaveAttribute('href', '/organizations')
 })
+
+const lastTwoTerms = () =>
+  screen
+    .getAllByRole('term')
+    .slice(-2)
+    .map((term) => term.textContent)
+
+test('the details end with who added the record and who last changed it', async () => {
+  serve({
+    'GET /api/organizations/4': {
+      ...ORGANIZATION,
+      added_by_name: 'Alex Rivera',
+      changed_by_name: 'casey@accountable.example',
+    },
+  })
+  show(<App />, '/organizations/4')
+  expect(await screen.findByRole('heading', { name: 'Ashby Theatre' })).toBeVisible()
+  expect(lastTwoTerms()).toEqual(['Added by', 'Last changed by'])
+  expect(detail('Added by')).toHaveTextContent('Alex Rivera')
+  expect(detail('Last changed by')).toHaveTextContent('casey@accountable.example')
+})
+
+test('a record that came with the sample reads "Sample data" until someone changes it', async () => {
+  serve({ 'GET /api/organizations/4': { ...ORGANIZATION, added_by_name: null, changed_by_name: 'Morgan Ellis' } })
+  show(<App />, '/organizations/4')
+  expect(await screen.findByRole('heading', { name: 'Ashby Theatre' })).toBeVisible()
+  expect(detail('Added by')).toHaveTextContent('Sample data')
+  expect(detail('Last changed by')).toHaveTextContent('Morgan Ellis')
+})

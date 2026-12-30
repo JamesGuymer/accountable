@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { ContactDetail, ContactRow, DealRow, OrganizationDetail } from '../frontend/src/api/types'
 import { expect, test } from './fixtures'
-import { choose, comeBack, confirmDelete, load, submit } from './forms'
+import { choose, comeBack, confirmDelete, load, send, submit } from './forms'
 
 const headings = (page: Page) => page.getByRole('columnheader').allInnerTexts()
 const search = (page: Page, text: string) => page.getByRole('searchbox').fill(text)
@@ -321,7 +321,7 @@ test('renaming a deal in a form opened before it was won leaves it won', async (
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
-  await page.request.post(`/api/deals/${deal.id}/move`, { data: { stage: 'won', before_id: null } })
+  await send(page, 'POST', `deals/${deal.id}/move`, { stage: 'won', before_id: null })
   const won = await load<DealRow>(page, `deals/${deal.id}`)
 
   // The deal is loaded again behind the form.

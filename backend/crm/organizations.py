@@ -7,17 +7,21 @@ from backend.crm.schemas import Id, NewOrganization, OrganizationDetail, Organiz
 from backend.crm.stages import OPEN_STAGES
 from backend.crm.tables import contacts, deals, organizations
 from backend.db import Db, Now, insert_row, only
+from backend.people import Saver, with_names
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
 contact_count = select(func.count()).where(contacts.c.organization_id == organizations.c.id)
 deal_count = select(func.count()).where(deals.c.organization_id == organizations.c.id)
 
-ROWS = select(
+ROWS = with_names(
+    select(
+        organizations,
+        contact_count.scalar_subquery().label("contact_count"),
+        deal_count.scalar_subquery().label("deal_count"),
+        deal_count.where(deals.c.stage.in_(OPEN_STAGES)).scalar_subquery().label("open_deal_count"),
+    ),
     organizations,
-    contact_count.scalar_subquery().label("contact_count"),
-    deal_count.scalar_subquery().label("deal_count"),
-    deal_count.where(deals.c.stage.in_(OPEN_STAGES)).scalar_subquery().label("open_deal_count"),
 ).order_by(organizations.c.id)
 
 
@@ -44,20 +48,20 @@ def get_organization(id: Id, db: Db):
 
 
 @router.post("", response_model=OrganizationRow, status_code=201)
-def add_organization(organization: NewOrganization, db: Db, now: Now):
-    id = insert_row(db, organizations, **organization.model_dump(), created_at=now)
+def add_organization(organization: NewOrganization, db: Db, now: Now, saver: Saver):
+    id = insert_row(db, organizations, **organization.model_dump(), created_at=now, added_by=saver, changed_by=saver)
     return find(db, id)
 
 
 @router.patch("/{id}", response_model=OrganizationRow)
-def edit_organization(id: Id, organization: OrganizationEdit, db: Db):
+def edit_organization(id: Id, organization: OrganizationEdit, db: Db, saver: Saver):
     find(db, id)
     if fields := organization.model_dump(exclude_unset=True):
-        db.execute(update(organizations).where(organizations.c.id == id).values(fields))
+        db.execute(update(organizations).where(organizations.c.id == id).values(fields | {"changed_by": saver}))
     return find(db, id)
 
 
 @router.delete("/{id}", status_code=204)
-def delete_organization(id: Id, db: Db) -> None:
+def delete_organization(id: Id, db: Db, saver: Saver) -> None:
     find(db, id)
     db.execute(delete(organizations).where(organizations.c.id == id))

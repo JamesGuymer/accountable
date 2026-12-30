@@ -18,11 +18,16 @@ Dark mode is built on the `dark-mode` branch, following `docs/changes/dark-mode/
 - [x] Phase 2: the toggle
 - [x] Phase 3: finish. The owner approved the look on December 29, 2026
 
-Sign-in, search and the user menu are designed on the `multi-user` branch, from `docs/changes/multi-user/intent.md`. The spec already describes the product with them. `docs/changes/multi-user/plan.md` says how to build them, and none of it is built yet.
+Sign-in, search and the user menu are built on the `multi-user` branch, following `docs/changes/multi-user/plan.md`, and tested on the local copy.
 
-- [ ] Phase 1: sign-in and the database
-- [ ] Phase 2: search
-- [ ] Phase 3: the user menu
+- [x] Phase 1: sign-in and the database
+- [x] Phase 2: search
+- [x] Phase 3: the user menu
+- [ ] The owner runs `npm start` and goes through "With Supabase, by hand" in the plan. Until then nothing has run on Postgres, and `render.yaml` is first proved by the first deploy
+- [ ] The owner runs `npm run check` with `.env` renamed, then renames it back (criterion 1 in `docs/changes/multi-user/intent.md`)
+- [ ] The owner approves the new screens: the sign-in screen, the top bar, the search list, the user menu and who added each record
+
+The slowest unit tests on this computer, which must each stay under a second (`TEST-7`): 0.38 seconds in the backend ("loading the sample data waits for a save to finish") and 0.38 in the frontend ("choosing a stage sets the probability, and Won and Lost lock it").
 
 `npm run check` runs every check on the code: formatting, linting, types, secrets, the plan's list of files and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
@@ -116,7 +121,13 @@ uv sync
 npm run dev
 ```
 
-Open http://localhost:5200. The first start fills a new database with sample data. Ctrl+C stops the app. It works offline.
+Open http://localhost:5200 and sign in. This is the local copy: it has its own database and three made-up teammates, and it never reads `.env` or touches Supabase. Choose a teammate from the list under the form, or type one's email with the password `accountable`:
+
+- Alex Rivera, `alex@accountable.example`
+- Morgan Ellis, `morgan@accountable.example`
+- `casey@accountable.example`, who has no display name
+
+The first start fills a new database with sample data. Ctrl+C stops the app. It works offline.
 
 ## Reset
 
@@ -124,7 +135,57 @@ Open http://localhost:5200. The first start fills a new database with sample dat
 npm run seed
 ```
 
-This replaces all the data with the sample data. It works while the app is running: refresh the page afterwards.
+This replaces all the local copy's data with the sample data. It works while the app is running: refresh the page afterwards. It never deletes anything in Supabase (see "Reset the shared data").
+
+## The shared app
+
+The shared app keeps its data and its people in Supabase. It runs on Render, and on this computer with `npm start`.
+
+### Settings
+
+Three, in a `.env` file in the repo's root, which git ignores. All three come from the Supabase project's dashboard:
+
+```sh
+DATABASE_URL=       # Connect > Session pooler: the connection string, with the database password in it
+SUPABASE_URL=       # The project's URL, such as https://abcdefgh.supabase.co
+SUPABASE_PUBLISHABLE_KEY=   # Settings > API keys: the publishable key
+```
+
+Only the shared app reads them. Without one, it stops and names it.
+
+### Start it on this computer
+
+```sh
+npm start
+```
+
+This builds the frontend and starts Accountable the way Render does, at http://localhost:5300. It needs the internet. Each start brings the tables in Supabase up to date, and the first fills them with the sample data.
+
+### Add a person
+
+In Supabase's dashboard, under **Authentication**:
+
+1. Once: under **Sign In / Providers**, turn off "Allow new users to sign up", so nobody can make an account for themselves.
+2. Under **Users**, choose **Add user**, then **Create new user**. Give their email and a password, and leave "Auto Confirm User" ticked.
+3. Give them a display name in the **SQL Editor**, because the form has no box for one:
+
+```sql
+update auth.users
+set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"display_name": "Priya Shah"}'
+where email = 'priya@example.com';
+```
+
+Without a display name, Accountable shows their email. A new name shows with the person's next token, within the hour, or when they sign in again, and on what they added before once they next save something. Deleting a user under **Users** signs them out within the hour.
+
+### Reset the shared data
+
+`npm run seed` never deletes anything in Supabase. To start again, delete Accountable's seven tables in the dashboard's **Table Editor** (`organizations`, `contacts`, `deals`, `activities`, `stage_changes`, `users` and `alembic_version`), then run `npm start`, which creates and fills them.
+
+### Render
+
+`render.yaml` describes one free web service. In Render's dashboard, choose **New**, then **Blueprint**, and pick this repo. Render asks for the three settings once. After that, each push to `main` is deployed when its CI run has passed.
+
+On the free plans, Render puts the app to sleep after 15 minutes without a visit, and the next visit waits about a minute. Supabase pauses a project that hasn't been used for a week: restore it from the project's page in Supabase's dashboard.
 
 ## Check
 

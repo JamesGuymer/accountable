@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, delete, event, func, insert, inspect, select
+from sqlalchemy import Connection, Engine, QueuePool, delete, event, func, insert, inspect, select
 
 from backend import seed
 from backend.app import create_app
 from backend.crm.tables import activities, contacts, deals, organizations
-from backend.db import Db, database_path, open_engine
+from backend.db import Db, database_path, open_engine, open_postgres
 from backend.tests.conftest import NOW, add
 
 ROOT = Path(__file__).parents[2]
@@ -108,6 +108,21 @@ def test_the_database_file_is_in_the_data_folder_unless_told_otherwise(monkeypat
     assert database_path() == Path(__file__).parents[1] / "data" / "accountable.db"
     monkeypatch.setenv("ACCOUNTABLE_DB", "/elsewhere/test.db")
     assert database_path() == Path("/elsewhere/test.db")
+
+
+@pytest.mark.parametrize("scheme", ["postgres", "postgresql"])
+def test_the_shared_database_is_reached_with_psycopg_and_at_most_five_connections(scheme: str):
+    """Nothing connects until the first query, so this needs no database."""
+    engine = open_postgres(f"{scheme}://team@pooler.example:5432/postgres")
+    assert (engine.dialect.name, engine.driver) == ("postgresql", "psycopg")
+    assert isinstance(engine.pool, QueuePool)
+    assert (engine.pool.size(), engine.pool._max_overflow) == (5, 0)
+
+
+def test_the_local_copy_opens_its_own_file_whatever_the_shared_database_is(path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://team@pooler.example:5432/postgres")
+    engine = create_app().state.engine
+    assert (engine.dialect.name, engine.url.database) == ("sqlite", str(path))
 
 
 def test_an_amount_date_and_time_come_back_as_they_went_in(db: Connection):

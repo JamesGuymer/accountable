@@ -66,3 +66,16 @@ test('an empty timeline says so and offers Log activity', async () => {
   await user.click(screen.getByRole('button', { name: 'Log activity' }))
   expect(screen.getByRole('dialog', { name: 'Log activity' })).toBeVisible()
 })
+
+test('an activity shows who added it after its date, and a stage change shows nobody', async () => {
+  showTimeline([
+    anActivity({ id: 3, description: 'Send plans', added_by_name: 'Morgan Ellis' }),
+    anActivity({ id: 4, description: 'Book survey', added_by_name: null }),
+    aStageChange({ id: 5 }),
+  ])
+  const byMorgan = (await screen.findByText('Send plans')).closest('li')!
+  expect(byMorgan).toHaveTextContent(/Dec 20, 2026, 10:00 AM\s*Morgan Ellis/)
+  expect(screen.getByText('Book survey').closest('li')).toHaveTextContent(/Dec 20, 2026, 10:00 AM\s*Sample data/)
+  const change = screen.getByText('Moved from Proposal to Negotiation').closest('li')!
+  expect(change).not.toHaveTextContent(/Sample data|Morgan Ellis/)
+})

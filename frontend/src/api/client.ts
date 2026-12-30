@@ -1,3 +1,5 @@
+import { accessToken, endSession } from './session'
+
 /** Why a request failed. `status` is 0 when the server couldn't be reached. */
 export class ApiError extends Error {
   constructor(
@@ -10,14 +12,17 @@ export class ApiError extends Error {
 
 const UNREACHABLE = "The server isn't answering. Check that Accountable is still running, then try again."
 
+/** Asks the API, as the signed-in person. If it refuses their token, the session is over. */
 export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const token = await accessToken()
   const response = await fetch(`/api${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
     body: JSON.stringify(body),
   }).catch(() => {
     throw new ApiError(UNREACHABLE, 0)
   })
+  if (response.status === 401) endSession()
   if (!response.ok) throw new ApiError(await reason(response), response.status)
   return response.status === 204 ? (undefined as T) : response.json()
 }

@@ -99,3 +99,21 @@ test('a dashboard with nothing in it offers a way to add something', async () =>
   expect(screen.getByText('No activity yet')).toBeVisible()
   expect(screen.getByText('No deals with a value yet')).toBeVisible()
 })
+
+test('recent activity shows who added an activity after its time, and nobody for a stage change', async () => {
+  serve({
+    'GET /api/dashboard': {
+      ...aDashboard(),
+      recent: [
+        anActivity({ id: 1, moment: '2026-12-26T19:15:00Z', added_by_name: 'casey@accountable.example' }),
+        anActivity({ id: 2, moment: '2026-12-26T18:00:00Z', added_by_name: null }),
+        aStageChange({ id: 3, moment: '2026-12-26T15:00:00Z' }),
+      ],
+    },
+  })
+  show(<App />)
+  const [byCasey, sample, change] = (await section('Recent activity')).getAllByRole('listitem')
+  expect(byCasey).toHaveTextContent('Call, 2:15 PM, casey@accountable.example')
+  expect(sample).toHaveTextContent('Call, 1:00 PM, Sample data')
+  expect(change).toHaveTextContent(/Stage change, 10:00 AM$/)
+})

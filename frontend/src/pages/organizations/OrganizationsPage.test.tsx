@@ -82,7 +82,7 @@ test('a delete that fails says why and keeps the dialog open', async () => {
 test("a table that can't load says why and can be tried again", async () => {
   serve({ 'GET /api/organizations': new Response(null, { status: 500 }) })
   const user = show(<App />, '/organizations')
-  const retry = await screen.findByRole('button', { name: 'Try again' }, { timeout: 3000 })
+  const retry = await screen.findByRole('button', { name: 'Try again' })
   expect(screen.getByRole('alert')).toHaveTextContent("The server isn't answering.")
   serve({ 'GET /api/organizations': ORGANIZATIONS })
   await user.click(retry)

@@ -28,6 +28,8 @@ export function OrganizationPage() {
         Website: organization.website && <WebsiteLink website={organization.website} />,
         Notes: organization.notes,
       }}
+      addedBy={organization.added_by_name}
+      changedBy={organization.changed_by_name}
       onEdit={() => setOpen('edit')}
       onDelete={() => setOpen('delete')}
     >
