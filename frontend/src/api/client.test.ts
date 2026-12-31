@@ -66,3 +66,13 @@ test('any other refusal leaves the session alone', async () => {
   await expect(request('/deals/1')).rejects.toMatchObject({ status: 404 })
   expect(endSession).not.toHaveBeenCalled()
 })
+
+test("while the token can't be renewed, a request fails as unreachable and the session stays", async () => {
+  vi.mocked(accessToken).mockRejectedValue(new Error('Failed to fetch'))
+  answer(Response.json({ detail: 'Sign in to carry on.' }, { status: 401 }))
+  await expect(request('/deals')).rejects.toMatchObject({
+    message: expect.stringContaining("The server isn't answering."),
+    status: 0,
+  })
+  expect(endSession).not.toHaveBeenCalled()
+})

@@ -106,6 +106,24 @@ Important:
 
 - [x] The check on the plan's list of files passed a file that the plan didn't name, if its name was an ordinary word in the text: "dark mode" counted as `mode.ts`. It now looks only for file names in backticks
 
+### Sign-in, search and the user menu
+
+From the review of `multi-user` against `main` with `docs/REVIEW.md`, on December 31, 2026.
+
+Important:
+
+- [x] When Supabase couldn't be reached to renew a token, the session was deleted and the person had to sign in again (`AUTH-5`)
+- [x] Sign out also signed the person out of their other browsers and devices (`AUTH-6`)
+- [x] Sign out did nothing, and said nothing, when Supabase couldn't be reached (`AUTH-6`, `MENU-4`)
+- [x] A session that Supabase refused to renew went to the sign-in screen with no message (`AUTH-7`)
+
+Nits:
+
+- [ ] The token check allows no difference between the clocks of Supabase and the API's computer, so a fresh sign-in could be refused
+- [ ] Too many tries at signing in reads as a wrong password (`AUTH-4`)
+- [ ] After Sign out, the next person to sign in opens the page the last one was on, not the dashboard (`AUTH-3`)
+- [ ] Signed out, an unknown path under `/api` answers 404 and a wrong method 405, not 401 (`API-7`)
+
 ## Set up once, online
 
 Install [Node.js](https://nodejs.org) 24.15 or later (or 26 or later) and [uv](https://docs.astral.sh/uv/), then run this in the repo's root:
