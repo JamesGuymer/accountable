@@ -22,9 +22,16 @@ export default defineConfig({
     setupFiles: 'src/setupTests.ts',
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/setupTests.ts', 'src/testTools.tsx'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/setupTests.ts', 'src/testTools.tsx', 'src/main.tsx'],
       reporter: ['text'],
-      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+      thresholds: {
+        statements: 80,
+        branches: 80,
+        functions: 80,
+        lines: 80,
+        // The total can hide a file that no unit test runs, such as one that every test replaces with a stand-in.
+        perFile: { lines: 30 },
+      },
     },
   },
 })

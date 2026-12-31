@@ -23,13 +23,13 @@ Sign-in, search and the user menu are built on the `multi-user` branch, followin
 - [x] Phase 1: sign-in and the database
 - [x] Phase 2: search
 - [x] Phase 3: the user menu
-- [ ] The owner runs `npm start` and goes through "With Supabase, by hand" in the plan. Until then nothing has run on Postgres, and `render.yaml` is first proved by the first deploy
+- [ ] The owner runs `npm start` and goes through "With Supabase, by hand" in the plan. A look at the live database on December 31, 2026 found the seven tables made and filled, row-level security on for each, and one person who had saved something. The rest of the list isn't recorded as done, and `render.yaml` is first proved by the first deploy
 - [ ] The owner runs `npm run check` with `.env` renamed, then renames it back (criterion 1 in `docs/changes/multi-user/intent.md`)
 - [ ] The owner approves the new screens: the sign-in screen, the top bar, the search list, the user menu and who added each record
 
 The slowest unit tests on this computer, which must each stay under a second (`TEST-7`): 0.38 seconds in the backend ("loading the sample data waits for a save to finish") and 0.38 in the frontend ("choosing a stage sets the probability, and Won and Lost lock it").
 
-`npm run check` runs every check on the code: formatting, linting, types, secrets, the plan's list of files and all the tests, with unit test coverage of at least 80%. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
+`npm run check` runs every check on the code: formatting, linting, types, secrets, the plan's list of files and all the tests, with unit test coverage of at least 80%, and no frontend file that the unit tests barely run. Hooks run most of them before each commit and when Claude Code finishes a turn. Another stops Claude Code from editing `.env`.
 
 The docs are ready for further changes: `docs/spec.md` summarizes the whole product as it stands and indexes the area files in `docs/specs/`, which have the detail, and each change has its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them. `docs/IMPROVE.md` says how to improve the harness before each merge.
 
@@ -123,6 +123,13 @@ Nits:
 - [ ] Too many tries at signing in reads as a wrong password (`AUTH-4`)
 - [ ] After Sign out, the next person to sign in opens the page the last one was on, not the dashboard (`AUTH-3`)
 - [ ] Signed out, an unknown path under `/api` answers 404 and a wrong method 405, not 401 (`API-7`)
+
+From `ui-check` and Supabase's security advisor, for the owner to decide:
+
+- [ ] On the dashboard, the month under each large day number isn't in the font for dates (`LOOK-3`). It was so before this change
+- [ ] Supabase's check for leaked passwords is off
+
+All four Important findings were in `session.ts`, which no unit test ran, because every test replaces it with a stand-in. The total coverage hid that, so `npm run check` now also looks at each frontend file. Linting had failed twice on generated folders, `dist` and then `coverage`, so ESLint and Prettier now skip whatever git ignores.
 
 ## Set up once, online
 
@@ -227,7 +234,7 @@ npm test
 
 This runs the backend, frontend and browser tests, which need Google Chrome. They use their own databases and ports, so the app can stay open. To run one part, use `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
 
-The browser tests take about a minute and a half. They can be split between terminals by giving each its own copy of the app:
+The browser tests take about two and a half minutes. They can be split between terminals by giving each its own copy of the app:
 
 ```sh
 E2E_COPY=1 npx playwright test -c e2e --shard=1/2

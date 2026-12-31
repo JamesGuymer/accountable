@@ -56,8 +56,8 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 | `backend/tests/conftest.py` | `client` is signed in as Alex Rivera. `client_as(app, teammate)` is a client for anyone else. Each test's database is a copy of one that was migrated once. The three settings are removed from the environment of every test |
 | `backend/tests/test_app.py`, `backend/tests/test_settings.py` | The tests under Proof. The second is new |
 | `package.json`, `package-lock.json` | `npm start`: `npm run build -w frontend`, then `uv run --env-file .env uvicorn --factory backend.app:create_shared_app --port 5300` |
-| `frontend/package.json` | `@supabase/supabase-js`, and a `build` script that runs `vite build` |
-| `frontend/eslint.config.js`, `frontend/.prettierignore` | Both leave out `dist`, so `npm run check` still passes once `npm start` has built the frontend. Both leave out `coverage` too: the unit tests write and delete it while `npm run check:quick` lints beside them, and ESLint stopped when the folder went as it read it. The second is new |
+| `frontend/package.json` | `@supabase/supabase-js`, and a `build` script that runs `vite build`. Prettier skips whatever `.gitignore` lists, as ESLint does |
+| `frontend/eslint.config.js` | Skips whatever `.gitignore` lists. Linting had failed on `dist`, which `npm start` builds, and on `coverage`, which the unit tests write and delete while `npm run check:quick` lints beside them |
 | `pyproject.toml`, `uv.lock` | `pyjwt[crypto]`, `psycopg[binary]` and `alembic` |
 | `render.yaml` | New. One free web service. It builds with `npm ci --include=dev --ignore-scripts`, `npm run build -w frontend` and `uv sync --locked --no-dev`, and starts uvicorn on `0.0.0.0` and `$PORT`, through `uv run --no-sync`. `PYTHON_VERSION`, `region` and `TZ` are set, the three settings are `sync: false`, and there's no health check path (`RUN-11`, `RUN-12`). `autoDeployTrigger` is `checksPass`, so a push to `main` is deployed once its CI run has passed (`RUN-13`) |
 | `docs/STATUS.md` | Updated at the end of each phase. New steps for signing in to the local copy, the three settings, `npm start`, adding a person with a display name, resetting the shared data and Render |
@@ -86,7 +86,7 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 | `frontend/src/api/queryClient.ts` | Its comment only: the server can now be on Render |
 | `frontend/src/pages/signin/SignInPage.tsx` | New. The sign-in screen (`AUTH-2`, `AUTH-4`, `AUTH-7`, `LAY-23`, `LOOK-20`), with the teammates in the local copy |
 | `frontend/src/App.tsx` | Draws nothing while the session loads, the sign-in screen at every address when signed out, and the pages when signed in. The address stays as it was, so signing in opens the page that was asked for (`AUTH-3`). Signing out empties everything that was loaded |
-| `frontend/vite.config.ts` | Passes `/auth` to FastAPI, as it does `/api` |
+| `frontend/vite.config.ts` | Passes `/auth` to FastAPI, as it does `/api`. The unit tests must run at least 30% of the lines in each file, because the total hid that none ran `session.ts` |
 | `frontend/src/setupTests.ts` | Every unit test gets a signed-in stand-in for `session.ts`, so the old tests need no change and only `session.test.ts` starts Supabase's client. In Phase 3 it also stands in for the device's own setting, which jsdom always gives as light, so a test can switch the device to dark |
 | Tests | New: `SignInPage.test.tsx` and `session.test.ts`. `App.test.tsx` and `client.test.ts` |
 

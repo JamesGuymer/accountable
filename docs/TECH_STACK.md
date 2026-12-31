@@ -23,7 +23,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 - `npm run dev` starts the local copy: the backend and the frontend together
 - `npm start` builds the frontend and starts the shared app, as Render does
-- `npm test` runs all the tests and fails if any test fails, or if unit test coverage is under 80%
+- `npm test` runs all the tests and fails if any test fails, if unit test coverage is under 80%, or if the unit tests run under 30% of the lines in any one frontend file. `main.tsx` doesn't count, because it only starts the app
 - `npm run check` runs all the checks below and `npm test`, and fails if any of them fails
 - `npm run check:quick` does the same without the end-to-end tests
 - `npm run format` fixes the formatting
@@ -41,7 +41,7 @@ The tests use the local copy with a database of their own, so running them never
 
 The checks are:
 
-1. Prettier and ESLint for the frontend, with the recommended TypeScript, React Hooks and accessibility rules
+1. Prettier and ESLint for the frontend, with the recommended TypeScript, React Hooks and accessibility rules. Both skip whatever `.gitignore` lists, so a new generated folder needs no setting of its own
 2. ruff for the backend's formatting and linting
 3. A cyclomatic complexity of at most 15 for each function, in both
 4. tsc for the types in the frontend and the end-to-end tests, and ty for the backend's

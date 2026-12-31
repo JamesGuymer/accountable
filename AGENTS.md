@@ -15,17 +15,19 @@ Keep the spec up to date in the same change: update `docs/spec.md` and every are
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When you plan or build anything that relies on a service, the database or another tab, decide what the app does if that fails, is slow or changes in the meantime, and test it. Reviews of two changes have found this missed
+
 When the work departs from `plan.md`, even in a late fix, update `plan.md` to match
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 ## Checks
 
-`npm run check` runs every check, and fails if any of them fails: formatting, linting, types, a search for secrets, whether `plan.md` names every file changed in the app and its tests, and `npm test`. It takes about two minutes, and needs Google Chrome and gitleaks.
+`npm run check` runs every check, and fails if any of them fails: formatting, linting, types, a search for secrets, whether `plan.md` names every file changed in the app and its tests, and `npm test`. It takes about three minutes, and needs Google Chrome and gitleaks.
 
 - `npm run check:quick` leaves out the end-to-end tests and takes about 10 seconds. Use it as you work
 - `npm run format` fixes the formatting
-- `npm test` runs only the tests: backend, frontend and end-to-end, with type checks. It stops at the first part that fails. Unit test coverage must be at least 80%
+- `npm test` runs only the tests: backend, frontend and end-to-end, with type checks. It stops at the first part that fails. Unit test coverage must be at least 80%, and the unit tests must run at least 30% of the lines in each frontend file
 
 Hooks run some of this for you:
 
