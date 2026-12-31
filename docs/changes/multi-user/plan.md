@@ -57,7 +57,7 @@ The stand-in answers what Supabase's client sends (`ARCH-8`), and one request of
 | `backend/tests/test_app.py`, `backend/tests/test_settings.py` | The tests under Proof. The second is new |
 | `package.json`, `package-lock.json` | `npm start`: `npm run build -w frontend`, then `uv run --env-file .env uvicorn --factory backend.app:create_shared_app --port 5300` |
 | `frontend/package.json` | `@supabase/supabase-js`, and a `build` script that runs `vite build` |
-| `frontend/eslint.config.js`, `frontend/.prettierignore` | Both leave out `dist`, so `npm run check` still passes once `npm start` has built the frontend. The second is new |
+| `frontend/eslint.config.js`, `frontend/.prettierignore` | Both leave out `dist`, so `npm run check` still passes once `npm start` has built the frontend. Both leave out `coverage` too: the unit tests write and delete it while `npm run check:quick` lints beside them, and ESLint stopped when the folder went as it read it. The second is new |
 | `pyproject.toml`, `uv.lock` | `pyjwt[crypto]`, `psycopg[binary]` and `alembic` |
 | `render.yaml` | New. One free web service. It builds with `npm ci --include=dev --ignore-scripts`, `npm run build -w frontend` and `uv sync --locked --no-dev`, and starts uvicorn on `0.0.0.0` and `$PORT`, through `uv run --no-sync`. `PYTHON_VERSION`, `region` and `TZ` are set, the three settings are `sync: false`, and there's no health check path (`RUN-11`, `RUN-12`). `autoDeployTrigger` is `checksPass`, so a push to `main` is deployed once its CI run has passed (`RUN-13`) |
 | `docs/STATUS.md` | Updated at the end of each phase. New steps for signing in to the local copy, the three settings, `npm start`, adding a person with a display name, resetting the shared data and Render |
